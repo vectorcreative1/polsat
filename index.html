@@ -2,7 +2,13 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2f7fd8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sky Ball">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Sky Ball</title>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
@@ -32,6 +38,9 @@
   #touch .grp{display:flex;gap:14px}
   #touch button{pointer-events:auto;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.3);color:#fff;font-size:30px;font-weight:800;backdrop-filter:blur(4px)}
   #touch button.on{background:rgba(255,255,255,.6)}
+  /* one slide-to-steer pad: keep the finger down and slide between ◀ and ▶ */
+  #steer{pointer-events:auto;touch-action:none;padding:10px;margin:-10px;border-radius:52px}
+  #steer button{pointer-events:none}
   @media (pointer:coarse){#touch{display:flex}}
   /* ---- final new-business contact screen ---- */
   #overlay.contact{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);overflow-y:auto;align-items:flex-start;padding:24px 0}
@@ -74,6 +83,10 @@
   #howto .touchc{display:none}
   @media (pointer:coarse){#howto .touchc{display:flex}#howto .keyb{display:none}#howto .go.touchc{display:block}}
   #mute{position:fixed;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(10,30,60,.45);backdrop-filter:blur(6px);font-size:18px;cursor:pointer}
+  /* keep HUD / touch controls clear of notches when running full screen */
+  #hud{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+  #mute{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+  #touch{padding-bottom:max(18px,env(safe-area-inset-bottom));padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
 </style>
 </head>
 <body>
@@ -99,7 +112,7 @@
   <div class="go touchc">Dotknij ekranu, aby zacząć</div>
 </div>
 <div id="touch">
-  <div class="grp"><button id="tL">◀</button><button id="tR">▶</button></div>
+  <div class="grp" id="steer"><button id="tL" tabindex="-1">◀</button><button id="tR" tabindex="-1">▶</button></div>
   <div class="grp"><button id="tB">▼</button><button id="tJ">⤒</button><button id="tF">▲</button></div>
 </div>
 <div id="overlay"><div class="card" id="card"></div></div>
@@ -851,7 +864,20 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('pointerdown', e => { if (state === 'ready' && e.target.id !== 'mute') go(); });
 document.getElementById('mute').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); setMuted(!AUD.muted); });
 const touch = { L: false, R: false, F: false, B: false };
-for (const [id, k] of [['tL', 'L'], ['tR', 'R'], ['tF', 'F'], ['tB', 'B'], ['tJ', 'J']]) {
+{ // steering pad: finger position left/right of the pad centre steers; pointer capture keeps it while sliding anywhere
+  const pad = document.getElementById('steer'), bL = document.getElementById('tL'), bR = document.getElementById('tR');
+  let pid = null;
+  const at = e => {
+    const r = pad.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2);
+    touch.L = x < -8; touch.R = x > 8;
+    bL.classList.toggle('on', touch.L); bR.classList.toggle('on', touch.R);
+  };
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; pad.setPointerCapture(pid); ensureAudio(); at(e); });
+  pad.addEventListener('pointermove', e => { if (e.pointerId === pid) at(e); });
+  const end = e => { if (e.pointerId !== pid) return; pid = null; touch.L = touch.R = false; bL.classList.remove('on'); bR.classList.remove('on'); };
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, end);
+}
+for (const [id, k] of [['tF', 'F'], ['tB', 'B'], ['tJ', 'J']]) {
   const el = document.getElementById(id);
   const on = e => { e.preventDefault(); el.classList.add('on'); if (k === 'J') jumpQueued = true; else touch[k] = true; ensureAudio(); };
   const off = e => { e.preventDefault(); el.classList.remove('on'); touch[k] = false; };
@@ -1073,12 +1099,23 @@ function startLevel(i) {
 }
 function go() {
   ensureAudio();
+  goFullscreen();
   state = 'play';
   S.vel.set(0, 0, 0); S.grounded = false; S.coyote = 0; jumpQueued = false;
   document.getElementById('howto').classList.remove('on');
   document.getElementById('startTitle').classList.remove('on');
 }
 function restartLevel() { startLevel(levelIdx); }
+// phones/tablets: hide the browser bars (Android Chrome etc.; iPhone only via "Add to Home Screen")
+function goFullscreen() {
+  if (!matchMedia('(pointer:coarse)').matches) return;
+  const d = document, el = d.documentElement;
+  if (d.fullscreenElement || d.webkitFullscreenElement) return;
+  try {
+    const p = (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el, { navigationUI: 'hide' });
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+}
 
 function respawn(first) {
   const c = checkpoints[S.cp];
