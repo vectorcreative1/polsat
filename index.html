@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sky Ball</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Gothic+Expanded+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--font-display:"Special Gothic Expanded One","Poppins",system-ui,sans-serif}
+  html,body{margin:0;height:100%;overflow:hidden;background:#7fb6e8;font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
+  canvas{display:block}
+  #hud{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none}
+  .pill{background:rgba(10,30,60,.45);backdrop-filter:blur(6px);padding:8px 14px;border-radius:20px;font-weight:600;font-size:15px;letter-spacing:.3px}
+  #overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,50,90,.35);backdrop-filter:blur(3px)}
+  .card{background:rgba(255,255,255,.95);color:#1d3557;border-radius:22px;padding:28px 32px;max-width:440px;width:calc(100% - 64px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .card h1{margin:0 0 6px;font-size:40px;letter-spacing:1px;background:linear-gradient(90deg,#ff7a59,#ffb703);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .card h2{margin:0 0 10px;font-size:26px}
+  .card p{margin:8px 0;line-height:1.45;font-size:15px}
+  .keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;text-align:left;margin:16px auto;max-width:300px;font-size:14px}
+  kbd{background:#e9eef5;border:1px solid #c9d3e0;border-bottom-width:3px;border-radius:6px;padding:2px 7px;font-family:inherit;font-weight:700;font-size:13px;white-space:nowrap}
+  button.big{margin-top:14px;border:0;border-radius:14px;padding:14px 30px;font-size:18px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff7a59,#ff9f1c);cursor:pointer;box-shadow:0 6px 0 #c95a35}
+  button.big:active{transform:translateY(3px);box-shadow:0 3px 0 #c95a35}
+  .levels{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .levels button{border:2px solid #1d3557;background:#fff;color:#1d3557;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer}
+  #msg{position:fixed;top:30%;left:0;right:0;text-align:center;font-family:var(--font-display);font-size:34px;font-weight:400;text-shadow:0 4px 20px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .3s}
+  #touch{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:18px;pointer-events:none}
+  #touch .grp{display:flex;gap:14px}
+  #touch button{pointer-events:auto;width:76px;height:76px;border-radius:50%;border:0;background:rgba(255,255,255,.3);color:#fff;font-size:30px;font-weight:800;backdrop-filter:blur(4px)}
+  #touch button.on{background:rgba(255,255,255,.6)}
+  @media (pointer:coarse){#touch{display:flex}}
+  /* ---- final new-business contact screen ---- */
+  #overlay.contact{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);overflow-y:auto;align-items:flex-start;padding:24px 0}
+  .card.contact{background:#000;color:#fff;max-width:880px;width:calc(100% - 32px);margin:auto;padding:64px 28px 60px;border-radius:24px;
+    font-family:'Poppins',system-ui,sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.5)}
+  .contact .avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #555;display:block;margin:0 auto 26px}
+  .contact h2{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(18px,3.4vw,34px);line-height:1.12;letter-spacing:-.5px;margin:0 0 30px;color:#fff}
+  .contact .rows{display:flex;justify-content:center;gap:0;font-weight:600;font-size:clamp(13px,1.9vw,18px);line-height:1.9}
+  .contact .rows>div{padding:0 34px}
+  .contact .rows>div:first-child{text-align:right;border-right:3px solid #d7332a}
+  .contact .rows>div:last-child{text-align:left}
+  .contact a{color:#fff;text-decoration:none}
+  .contact a:hover{color:#ff6b5e}
+  .contact .site{display:inline-block;margin-top:26px;padding:10px 22px;border:2px solid #d7332a;border-radius:999px;font-weight:800;font-size:clamp(14px,2vw,18px);letter-spacing:.3px}
+  .contact .site:hover{background:#d7332a;color:#fff}
+  /* both final buttons: same pill shape and size, spaced apart; the play button is solid red, no shadow */
+  .contact .site,.contact button.big{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:26px 14px 0;box-sizing:border-box;min-height:52px;line-height:1.2}
+  .contact button.big{font-family:var(--font-display);font-weight:400;background:#d7332a;border:2px solid #d7332a;border-radius:999px;
+    box-shadow:none;padding:10px 26px;font-size:clamp(13px,1.8vw,16px);text-transform:uppercase;transform:none}
+  .contact button.big:hover{background:#b8261e;border-color:#b8261e}
+  .contact button.big:active{transform:translateY(1px);box-shadow:none}
+  @media (max-width:560px){
+    .contact .rows{flex-direction:column}
+    .contact .rows>div{padding:0;text-align:center!important;border:0!important}
+    .contact .rows>div:first-child{padding-bottom:12px;margin-bottom:12px;border-bottom:3px solid #d7332a!important}
+  }
+  /* how-to-play, shown under the hovering ball before the start */
+  #howto{position:fixed;left:0;right:0;top:66%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px;
+    text-align:center;pointer-events:none;opacity:0;transition:opacity .35s}
+  #howto.on,#startTitle.on{opacity:1}
+  #startTitle{position:fixed;left:0;right:0;top:15%;text-align:center;padding:0 16px;pointer-events:none;opacity:0;transition:opacity .35s;
+    font-family:var(--font-display);font-size:clamp(30px,6.5vw,72px);line-height:1.05;text-transform:uppercase;letter-spacing:-.5px}
+  #howto .hint{font-size:17px;font-weight:600}
+  #howto .ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:15px;font-weight:600;
+    background:rgba(10,30,60,.45);backdrop-filter:blur(6px);padding:10px 18px;border-radius:16px}
+  #howto .ctl span{display:inline-flex;align-items:center;gap:6px}
+  #howto kbd{background:rgba(255,255,255,.9);color:#1d3557;border:0;border-bottom:3px solid #b9c6d6;padding:1px 8px;text-shadow:none}
+  #howto .go{font-family:var(--font-display);font-size:17px;font-weight:400;letter-spacing:.3px;animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.55}}
+  #howto .touchc{display:none}
+  @media (pointer:coarse){#howto .touchc{display:flex}#howto .keyb{display:none}#howto .go.touchc{display:block}}
+  #mute{position:fixed;top:12px;right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:0;background:rgba(10,30,60,.45);backdrop-filter:blur(6px);font-size:18px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="pill" id="hGems">❤️ 0/0</div>
+  <div class="pill" id="hTime">⏱ 0.0</div>
+  <div class="pill" id="hFalls">☁️ 0</div>
+</div>
+<button id="mute" title="Dźwięk (M)" aria-label="Dźwięk">🔊</button>
+<div id="msg"></div>
+<div id="startTitle"></div>
+<div id="howto">
+  <div class="hint">Zbieraj serduszka i dotrzyj do wielkiego serca. Nie spadnij!</div>
+  <div class="ctl keyb">
+    <span><kbd>←</kbd><kbd>→</kbd> skręt</span>
+    <span><kbd>↑</kbd><kbd>↓</kbd> szybciej / wolniej</span>
+    <span><kbd>Spacja</kbd> skok</span>
+  </div>
+  <div class="ctl touchc">
+    <span><b>◀ ▶</b> skręt</span><span><b>▲ ▼</b> szybciej / wolniej</span><span><b>⤒</b> skok</span>
+  </div>
+  <div class="go keyb">Naciśnij dowolny klawisz, aby zacząć</div>
+  <div class="go touchc">Dotknij ekranu, aby zacząć</div>
+</div>
+<div id="touch">
+  <div class="grp"><button id="tL">◀</button><button id="tR">▶</button></div>
+  <div class="grp"><button id="tB">▼</button><button id="tJ">⤒</button><button id="tF">▲</button></div>
+</div>
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script src="assets/ball_logo.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- renderer / scene ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+const HORIZON = new THREE.Color('#cfe6fb');
+scene.fog = new THREE.Fog(HORIZON, 70, 320);
+const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1200);
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* sky dome */
+const sky = new THREE.Mesh(
+  new THREE.SphereGeometry(900, 32, 16),
+  new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color('#2f7fd8') }, mid: { value: HORIZON }, bot: { value: new THREE.Color('#f4f9ff') } },
+    vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `uniform vec3 top,mid,bot; varying vec3 vP;
+      void main(){ float y=vP.y; vec3 c = y>0. ? mix(mid,top,1.-pow(1.-y,2.6)) : mix(mid,bot,pow(-y,.5));   /* smooth start at the horizon, reaches deep blue sooner */
+      gl_FragColor=vec4(c,1.); }`
+  })
+);
+scene.add(sky);
+
+scene.add(new THREE.HemisphereLight('#dff0ff', '#88a070', 0.9));
+const sun = new THREE.DirectionalLight('#fff4dd', 2.2);
+sun.castShadow = true;
+// tight shadow frustum that follows the ball + high-res map = clean, straight shadow edges
+sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 120 });
+sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.shadow.radius = 2;
+scene.add(sun, sun.target);
+
+/* ---------- procedural textures ---------- */
+function canvasTex(w, h, draw, repeat = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+/* Seamless value-noise fBm: (x, y) in lattice cells, (px, py) = period in cells so the texture tiles. */
+function hash2(x, y, s) {
+  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 982451653)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+function vnoise(x, y, px, py, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const X0 = ((xi % px) + px) % px, X1 = (X0 + 1) % px, Y0 = ((yi % py) + py) % py, Y1 = (Y0 + 1) % py;
+  const a = hash2(X0, Y0, s), b = hash2(X1, Y0, s), c = hash2(X0, Y1, s), d = hash2(X1, Y1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, px, py, oct, s) {
+  let sum = 0, amp = .5, norm = 0;
+  for (let o = 0; o < oct; o++) { sum += amp * vnoise(x, y, px, py, s + o * 17); norm += amp; x *= 2; y *= 2; px *= 2; py *= 2; amp *= .5; }
+  return sum / norm;
+}
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix3 = (A, B, t) => [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t];
+let seedRnd = 12345;
+const srnd = (a = 0, b = 1) => { seedRnd = (Math.imul(seedRnd, 1664525) + 1013904223) >>> 0; return a + (seedRnd / 4294967296) * (b - a); };
+
+/* colour map + bump map (from luminance) from a per-pixel function and an optional canvas pass */
+function texPair(w, h, pixel, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const img = g.createImageData(w, h), d = img.data;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const col = pixel(x, y), o = (y * w + x) * 4;
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  if (draw) draw(g, w, h);
+  const bc = document.createElement('canvas'); bc.width = w; bc.height = h;
+  const bg = bc.getContext('2d'), src = g.getImageData(0, 0, w, h).data, bi = bg.createImageData(w, h);
+  for (let i = 0; i < src.length; i += 4) {
+    const l = src[i] * .3 + src[i + 1] * .59 + src[i + 2] * .11;
+    bi.data[i] = bi.data[i + 1] = bi.data[i + 2] = l; bi.data[i + 3] = 255;
+  }
+  bg.putImageData(bi, 0, 0);
+  const mk = (cv, srgb) => {
+    const t = new THREE.CanvasTexture(cv);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    return t;
+  };
+  return { map: mk(c, true), bump: mk(bc, false) };
+}
+/* draw a short stroke, repeated across the edges so the texture stays seamless */
+function wrapStroke(g, w, h, x, y, dx, dy, col, lw) {
+  g.strokeStyle = col; g.lineWidth = lw;
+  for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) {
+    const X = x + ox, Y = y + oy;
+    if (X + Math.abs(dx) < -2 || X - Math.abs(dx) > w + 2 || Y + Math.abs(dy) < -2 || Y - Math.abs(dy) > h + 2) continue;
+    g.beginPath(); g.moveTo(X, Y); g.lineTo(X + dx, Y + dy); g.stroke();
+  }
+}
+
+/* GRASS: lawn with depth — dark undergrowth between clumps, layered blades from shadowed to sunlit */
+const grassT = texPair(1024, 1024, (x, y) => {
+  const u = x / 1024, v = y / 1024;
+  const big = fbm(u * 3, v * 3, 3, 3, 4, 11), clump = fbm(u * 18, v * 18, 18, 18, 3, 23), fine = fbm(u * 96, v * 96, 96, 96, 2, 29);
+  const dry = fbm(u * 2, v * 2, 2, 2, 3, 37);
+  // dark soil/undergrowth in the "valleys" between clumps, fuller green on top of them
+  let c = mix3([62, 106, 36], [132, 186, 74], clamp01(big * .45 + clump * .7 + fine * .3 - .2));   // lighter range
+  c = mix3(c, [160, 170, 88], smooth(.6, .82, dry) * .3);
+  const sp = hash2(x, y, 5);
+  if (sp > .995) c = mix3(c, [70, 56, 36], .6);
+  return c;
+}, (g, w, h) => {
+  seedRnd = 777;
+  // three passes: shadowed blades deep down, mid greens, then a sparse layer of sunlit tips on top
+  const pass = (count, len0, len1, cols, wid0, wid1) => {
+    for (let i = 0; i < count; i++) {
+      const x = srnd(0, w), y = srnd(0, h), len = srnd(len0, len1), a = srnd(-.85, .85) - Math.PI / 2;
+      wrapStroke(g, w, h, x, y, Math.cos(a) * len, Math.sin(a) * len, cols[(srnd() * cols.length) | 0], srnd(wid0, wid1));
+    }
+  };
+  pass(26000, 4, 10, ['rgba(44,82,28,.45)', 'rgba(56,96,34,.4)'], .8, 1.6);                         // shadow layer (softer)
+  pass(45000, 3, 9, ['rgba(98,156,56,.55)', 'rgba(116,172,64,.5)', 'rgba(88,144,50,.55)'], .7, 1.4);  // body
+  pass(20000, 2, 6, ['rgba(166,214,104,.6)', 'rgba(186,226,120,.5)', 'rgba(196,196,110,.45)'], .6, 1.1); // sunlit tips + few dry
+});
+const grassTex = grassT.map;
+grassTex.repeat.set(3, 3); grassT.bump.repeat.set(3, 3);
+
+/* WOOD PLANKS: 4 boards per tile, grain + growth rings, knots, gaps, bevelled edges, weathering, nails */
+const PLANK_H = 128;
+const plankT = texPair(256, 512, (x, y) => {
+  const i = Math.floor(y / PLANK_H), ly = y % PLANK_H, u = x / 256, v = ly / PLANK_H;
+  const tint = .86 + hash2(i, 0, 91) * .26;
+  const warp = fbm(u * 2, v * 2 + i * 3, 2, 64, 4, 50 + i);
+  const rings = .5 + .5 * Math.sin((v * 5 + warp * 3.2 + i * 1.7) * Math.PI * 2);
+  const streak = fbm(u * 3, v * 48 + i * 17, 3, 256, 3, 70 + i);
+  let c = mix3([182, 134, 86], [104, 68, 40], clamp01(rings * rings * .55 + streak * .65 - .15));
+  c = c.map(k => k * tint);
+  c = mix3(c, [128, 118, 104], smooth(.55, .8, fbm(u * 2, v + i, 2, 8, 3, 99)) * .35);      // weathered grey
+  if (ly < 3 || ly > PLANK_H - 3) c = [36, 24, 15];                                          // gap
+  else if (ly < 7) c = c.map(k => k * 1.12);                                                 // lit bevel
+  else if (ly > PLANK_H - 8) c = c.map(k => k * .78);                                        // shaded bevel
+  return c;
+}, (g, w, h) => {
+  seedRnd = 4242;
+  for (let i = 0; i < h / PLANK_H; i++) {
+    const cy = i * PLANK_H + PLANK_H / 2;
+    if (srnd() < .7) {                                                                      // knot
+      const kx = srnd(50, w - 50), ky = cy + srnd(-25, 25), r = srnd(5, 10);
+      const gr = g.createRadialGradient(kx, ky, 0, kx, ky, r * 2.4);
+      gr.addColorStop(0, 'rgba(50,30,16,.95)'); gr.addColorStop(.35, 'rgba(80,50,28,.7)'); gr.addColorStop(1, 'rgba(80,50,28,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(kx, ky, r * 2.4, r * 1.2, 0, 0, Math.PI * 2); g.fill();
+    }
+    for (const nx of [16, w - 16]) {                                                         // nails
+      g.fillStyle = '#2a2420'; g.beginPath(); g.arc(nx, cy, 3.2, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(200,200,200,.5)'; g.beginPath(); g.arc(nx - .8, cy - .8, 1.1, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(90,50,20,.25)'; g.beginPath(); g.ellipse(nx, cy + 4, 4, 7, 0, 0, Math.PI * 2); g.fill();  // rust streak
+    }
+  }
+});
+const plankTex = plankT.map;
+
+/* CONCRETE: blotchy cement, fine grain, pores, aggregate specks, darker chamfered edges */
+const stoneT = texPair(512, 512, (x, y) => {
+  const u = x / 512, v = y / 512;
+  const blot = fbm(u * 3, v * 3, 3, 3, 5, 41), grain = fbm(u * 96, v * 96, 96, 96, 2, 57);
+  let l = 176 + (blot - .5) * 60 + (grain - .5) * 26;
+  const r = hash2(x, y, 9);
+  if (r > .988) l -= 55; else if (r > .97) l += 18;                                           // pores / aggregate
+  l -= smooth(.62, .85, fbm(u * 2, v * 2, 2, 2, 4, 63)) * 26;                                 // stains
+  const e = Math.min(x, y, 511 - x, 511 - y);
+  l *= .74 + .26 * smooth(0, 14, e);                                                          // chamfer
+  return [l * 1.0, l * .985, l * .95];
+});
+const stoneTex = stoneT.map;
+
+/* DIRT SIDE of islands: layered soil with pebbles, grass lip hanging over the edge */
+const dirtT = texPair(512, 128, (x, y) => {
+  const u = x / 512, v = y / 128;
+  const n = fbm(u * 8, v * 2, 8, 2, 4, 81), strata = .5 + .5 * Math.sin((v * 7 + n * 2.5) * Math.PI * 2);
+  let c = mix3([78, 52, 34], [142, 102, 68], clamp01(n * .8 + strata * .3 - .1));
+  const r = hash2(x, y, 13);
+  if (r > .992) c = [168, 150, 128]; else if (r > .975) c = c.map(k => k * .7);
+  return c;
+}, (g, w, h) => {
+  g.fillStyle = '#4f8f30'; g.fillRect(0, 0, w, 10);
+  seedRnd = 99;
+  for (let i = 0; i < 1400; i++) {
+    const x = srnd(0, w), len = srnd(4, 16), a = Math.PI / 2 + srnd(-.35, .35);
+    wrapStroke(g, w, h * 3, x, srnd(4, 10), Math.cos(a) * len, Math.sin(a) * len,
+      srnd() < .5 ? `rgba(60,120,36,${srnd(.6, 1)})` : `rgba(110,170,60,${srnd(.5, .9)})`, srnd(1, 2));
+  }
+});
+const dirtTex = dirtT.map;
+/* Logo ball: wavy diagonal bands, yellow (top) → orange (bottom), navy gaps.
+   Built per-pixel on the sphere (equirectangular map), so the bands wrap seamlessly all around. */
+const LOGO = {
+  gap: [18, 35, 64],                          // navy #122340
+  top: [253, 240, 96], mid: [246, 200, 70], bot: [238, 166, 60],
+  tilt: 24 * Math.PI / 180,                   // band tilt (like on the logo)
+  period: 0.40,                               // band + gap width
+  gapFrac: 0.30,                              // share of navy in each period
+  wave: 0.20, waveFreq: 2.4,                  // S-curve of the bands
+};
+// Real logo texture (assets/ball_logo.js) is loaded directly; the procedural one is only a fallback.
+const marbleTex = window.BALL_LOGO ? (() => {
+  const t = new THREE.TextureLoader().load(window.BALL_LOGO);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+})() : (() => {
+  const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const ax = [Math.sin(LOGO.tilt), Math.cos(LOGO.tilt), 0];   // band axis
+  const bx = [Math.cos(LOGO.tilt), -Math.sin(LOGO.tilt), 0];  // wave direction
+  const aa = 1.5 / H;                                          // edge softness
+  const lerp = (a, b, k) => a + (b - a) * k;
+  for (let y = 0; y < H; y++) {
+    const phi = (y + .5) / H * Math.PI, sp = Math.sin(phi), cp = Math.cos(phi);
+    for (let x = 0; x < W; x++) {
+      const th = (x + .5) / W * Math.PI * 2;
+      const px = -Math.cos(th) * sp, py = cp, pz = Math.sin(th) * sp;
+      const t = px * ax[0] + py * ax[1] + pz * ax[2]
+              + LOGO.wave * Math.sin(LOGO.waveFreq * (px * bx[0] + py * bx[1] + pz * bx[2]) + 0.6);
+      const f = ((t / LOGO.period) % 1 + 1) % 1;
+      // 1 = colored band, 0 = gap, with soft edges
+      const band = Math.min(1, Math.max(0, Math.min(f - LOGO.gapFrac, 1 - f) / (aa / LOGO.period)));
+      const k = Math.min(1, Math.max(0, (1 - t) / 2));          // 0 top → 1 bottom
+      const col = k < .5 ? LOGO.top.map((v, i) => lerp(v, LOGO.mid[i], k * 2))
+                         : LOGO.mid.map((v, i) => lerp(v, LOGO.bot[i], (k - .5) * 2));
+      const o = (y * W + x) * 4;
+      for (let i = 0; i < 3; i++) d[o + i] = lerp(LOGO.gap[i], col[i], band);
+      d[o + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const tx = new THREE.CanvasTexture(c);
+  tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8;
+  return tx;
+})();
+
+const M = {
+  grass: new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassT.bump, bumpScale: 2.2, roughness: .97 }),
+  dirt: new THREE.MeshStandardMaterial({ map: dirtTex, bumpMap: dirtT.bump, bumpScale: 1.5, roughness: 1 }),
+  rock: new THREE.MeshStandardMaterial({ color: '#8d7b6a', roughness: 1, flatShading: true }),
+  stone: new THREE.MeshStandardMaterial({ map: stoneTex, bumpMap: stoneT.bump, bumpScale: .8, roughness: .92 }),
+  gem: new THREE.MeshStandardMaterial({ color: '#4ff2ff', emissive: '#18a8c8', emissiveIntensity: .8, roughness: .15, metalness: .3, flatShading: true }),
+  portal: new THREE.MeshStandardMaterial({ color: '#ffd166', emissive: '#ffb703', emissiveIntensity: 1.4, roughness: .3 }),
+  leaf: new THREE.MeshStandardMaterial({ color: '#3f9a3a', roughness: .9, flatShading: true }),
+  trunk: new THREE.MeshStandardMaterial({ color: '#6b4426', roughness: 1 }),
+  flag: new THREE.MeshStandardMaterial({ color: '#ff5d73', side: THREE.DoubleSide }),
+};
+
+/* ---------- heart + "E" logo (collectibles and finish) ----------
+   Logo geometry in its own pixel units (y up): two lobes r=235 at (±233,0),
+   45° sides meeting at the bottom tip (0,-560) and the top notch (0,100).
+   The white "E" is a separate solid that sticks out past the heart's right edge. */
+const HEART = { RED: '#e1191f', E_ARM: 640, E_MID: 590 };   // right ends of the E arms (top/bottom, middle) in logo px
+function heartLogoGeometry(height, depth, curveSegments, bevelSegments) {
+  const s = height / 795;
+  const sh = new THREE.Shape();
+  sh.moveTo(0, 100 * s); sh.lineTo(-67 * s, 166 * s);
+  sh.absarc(-233 * s, 0, 235 * s, Math.PI / 4, Math.PI * 5 / 4, false);
+  sh.lineTo(0, -560 * s); sh.lineTo(399 * s, -166 * s);
+  sh.absarc(233 * s, 0, 235 * s, -Math.PI / 4, Math.PI * 3 / 4, false);
+  sh.closePath();
+  const bev = depth * 0.35;
+  const heart = new THREE.ExtrudeGeometry(sh, { depth, curveSegments, bevelEnabled: true,
+    bevelThickness: bev, bevelSize: bev * 0.8, bevelSegments });
+  // The heart spans z = -bev .. depth+bev (bevels included). The E must be thicker than that,
+  // so it pokes out of both faces and stays white wherever the two solids overlap.
+  const margin = depth * 0.3, eBev = bev * 0.5, eBevSize = eBev * 0.5;
+  const eDepth = depth + 2 * bev + 2 * margin - 2 * eBev;
+  // E = four separate bars: vertical spine + three horizontal arms (middle one a bit shorter).
+  // Each rectangle is inset by the bevel size, so the bevel grows it back to the exact
+  // logo size and the gaps between the arms stay open.
+  const r = HEART.E_ARM, rm = HEART.E_MID, ins = eBevSize / s;
+  // The heart's bevel pushes its outline out by bev*0.8, so the E top is raised by the same
+  // amount to sit flush with the top of the heart (as in the logo). The extra height goes to
+  // the arms; the two gaps keep their logo size.
+  const top = 235 + bev * 0.8 / s, bot = -45, gap = 43;
+  const armH = (top - bot - 2 * gap) / 3;
+  const bars = [[212, 344, bot, top],                                   // spine
+                [330, r, top - armH, top],                              // top arm
+                [330, rm, bot + armH + gap, top - armH - gap],          // middle arm
+                [330, r, bot, bot + armH]];                             // bottom arm
+  const eShapes = bars.map(([x1, x2, y1, y2]) => {
+    const q = new THREE.Shape();
+    q.moveTo((x1 + ins) * s, (y1 + ins) * s); q.lineTo((x2 - ins) * s, (y1 + ins) * s);
+    q.lineTo((x2 - ins) * s, (y2 - ins) * s); q.lineTo((x1 + ins) * s, (y2 - ins) * s);
+    q.closePath();
+    return q;
+  });
+  const e = new THREE.ExtrudeGeometry(eShapes, { depth: eDepth, bevelEnabled: true,
+    bevelThickness: eBev, bevelSize: eBevSize, bevelSegments: Math.max(1, bevelSegments - 1) });
+  e.translate(0, 0, -bev - margin + eBev);   // E spans z = -bev-margin .. depth+bev+margin
+  // centre both on the heart
+  heart.computeBoundingBox();
+  const c = heart.boundingBox.getCenter(new THREE.Vector3()).negate();
+  heart.translate(c.x, c.y, c.z); e.translate(c.x, c.y, c.z);
+  return { heart, e };
+}
+const heartLogoMats = flat => ({
+  heart: new THREE.MeshStandardMaterial({ color: HEART.RED, roughness: .45, flatShading: flat, toneMapped: false }),
+  e: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: .08, roughness: .4, flatShading: flat, toneMapped: false }),
+});
+function makeHeartLogo(geo, mats) {
+  const g = new THREE.Group();
+  for (const k of ['heart', 'e']) { const m = new THREE.Mesh(geo[k], mats[k]); m.castShadow = true; g.add(m); }
+  return g;
+}
+const gemGeo = heartLogoGeometry(0.55, 0.14, 3, 1);       // low-poly collectible
+const gemMats = heartLogoMats(true);
+const bigHeartGeo = heartLogoGeometry(3.6, 0.55, 28, 3); // finish
+const bigHeartMats = heartLogoMats(false);
+const sharedGeos = new Set([gemGeo.heart, gemGeo.e, bigHeartGeo.heart, bigHeartGeo.e]);
+
+
+/* ---------- clouds: soft billboard puffs (sea of clouds below + some around) ---------- */
+const cloudGroup = new THREE.Group(); scene.add(cloudGroup);
+function cloudPuffTexture(seed) {
+  const W = 256, c = document.createElement('canvas'); c.width = c.height = W;
+  const g = c.getContext('2d'), img = g.createImageData(W, W), d = img.data;
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const u = x / W, v = y / W, dx = u - .5, dy = (v - .55) * 1.25, r = Math.sqrt(dx * dx + dy * dy) * 2;
+    const n = fbm(u * 4, v * 4, 4, 4, 5, seed);
+    const dens = (1 - r) * 1.15 + (n - .5) * 1.3;
+    const a = smooth(.08, .55, dens) * smooth(1, .78, r);
+    // lit from above: bright white top, cool grey-blue underside, slightly darker in thin parts
+    const lit = clamp01(1 - v * 1.05 + (n - .5) * .5);
+    const o = (y * W + x) * 4;
+    d[o] = 196 + 59 * lit; d[o + 1] = 206 + 49 * lit; d[o + 2] = 222 + 33 * lit; d[o + 3] = a * 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const cloudMats = [101, 202, 303, 404].map(sd => new THREE.SpriteMaterial({
+  map: cloudPuffTexture(sd), transparent: true, depthWrite: false, fog: true, opacity: .96 }));
+function makeCloud(x, y, z, s) {
+  const c = new THREE.Group();
+  const n = 5 + (Math.random() * 4 | 0);
+  for (let i = 0; i < n; i++) {
+    const sp = new THREE.Sprite(cloudMats[(Math.random() * cloudMats.length) | 0]);
+    const k = rnd(2.2, 3.8);
+    sp.scale.set(k * rnd(1.1, 1.5), k, 1);
+    sp.position.set(rnd(-2.4, 2.4), rnd(-.3, .5) + (1 - Math.abs(i / n - .5) * 2) * .4, rnd(-1.4, 1.4));
+    c.add(sp);
+  }
+  c.scale.setScalar(s); c.position.set(x, y, z);
+  c.userData.v = rnd(.4, 1.2);
+  cloudGroup.add(c);
+}
+
+/* ---------- world building ---------- */
+const DEG = Math.PI / 180;
+const fwdOf = h => [Math.sin(h), -Math.cos(h)];
+let levelGroup = new THREE.Group(); scene.add(levelGroup);
+let platforms = [], gems = [], checkpoints = [], finish = null, lowestY = 0, bounds = null;
+
+function addIsland(cx, cz, y, r, decor = false) {
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .93, 1.2, 40), [M.dirt, M.grass, M.rock]);
+  top.position.y = -0.6; top.receiveShadow = true; top.castShadow = true;
+  M.dirt.map.repeat.set(Math.max(1, Math.round(r / 2)), 1); M.dirt.bumpMap.repeat.copy(M.dirt.map.repeat);
+  g.add(top);
+  const ch = r * rnd(1.1, 1.6);
+  const coneG = new THREE.ConeGeometry(r * .9, ch, 12, 5);
+  const p = coneG.attributes.position, seed = (Math.random() * 1e6) | 0;
+  // The cone is flipped below, so its BASE ring (y = -ch/2 here) is the ring right under the grass disc:
+  // keep it exact. Lower rings only ever shrink inward (never poke out past the disc), and the jitter
+  // is keyed on the vertex position so duplicated seam vertices move together (no cracks).
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), yy = p.getY(i), z = p.getZ(i);
+    const f = (yy + ch / 2) / ch;                       // 0 = top ring under the disc, 1 = tip
+    if (f < .01) continue;
+    const k = Math.round(x * 50) * 73856093 ^ Math.round(yy * 50) * 19349663 ^ Math.round(z * 50) * 83492791 ^ seed;
+    const j1 = hash2(k, 1, 7), j2 = hash2(k, 2, 7);
+    const sc = 1 - (.06 + .22 * j1) * Math.min(1, f * 3);
+    p.setX(i, x * sc); p.setZ(i, z * sc); p.setY(i, yy + (j2 - .5) * .5 * Math.min(1, f * 2.5));
+  }
+  coneG.computeVertexNormals();
+  const cone = new THREE.Mesh(coneG, M.rock);
+  cone.rotation.x = Math.PI; cone.position.y = -1.2 - ch / 2; cone.castShadow = true;
+  g.add(cone);
+  if (decor) {
+    const nt = 1 + (Math.random() * 4 | 0);
+    for (let i = 0; i < nt; i++) {
+      const a = rnd(0, Math.PI * 2), d = rnd(0, r * .7);
+      g.add(makeTree(Math.cos(a) * d, Math.sin(a) * d, rnd(.7, 1.4)));
+    }
+  }
+  g.position.set(cx, y, cz);
+  levelGroup.add(g);
+  return g;
+}
+/* detailed fir: tapered trunk with root flare + 4-6 jagged, drooping branch tiers, dark-to-light greens */
+const firMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: .9 });
+const barkMat = new THREE.MeshStandardMaterial({ color: '#5b3a22', roughness: 1, flatShading: true });
+function makeTree(x, z, s) {
+  const t = new THREE.Group(), seed = (Math.random() * 1e9) | 0;
+  const tiers = 4 + (Math.random() * 3 | 0), height = rnd(2.6, 3.6), lean = rnd(-.06, .06);
+  // trunk
+  const trunkG = new THREE.CylinderGeometry(.07, .2, height * .55, 7, 2);
+  const tp = trunkG.attributes.position;
+  for (let i = 0; i < tp.count; i++) if (tp.getY(i) < -height * .27 + .01) { tp.setX(i, tp.getX(i) * 1.5); tp.setZ(i, tp.getZ(i) * 1.5); }  // root flare
+  trunkG.computeVertexNormals();
+  const trunk = new THREE.Mesh(trunkG, barkMat); trunk.position.y = height * .275; trunk.castShadow = true; t.add(trunk);
+  // branch tiers
+  const dark = new THREE.Color('#1f5a24'), light = new THREE.Color('#5aa548'), col = new THREE.Color();
+  for (let i = 0; i < tiers; i++) {
+    const f = i / (tiers - 1);                                  // 0 bottom .. 1 top
+    const r = THREE.MathUtils.lerp(1.15, .32, f) * rnd(.92, 1.08);
+    const h = THREE.MathUtils.lerp(1.05, .7, f);
+    const y = .85 + f * (height - 1.3);                    // bottom tier raised: trunk shows
+    const g = new THREE.ConeGeometry(r, h, 11, 2);
+    const p = g.attributes.position, colors = [];
+    for (let k = 0; k < p.count; k++) {
+      const vx = p.getX(k), vy = p.getY(k), vz = p.getZ(k), rad = Math.hypot(vx, vz);
+      const key = Math.round(Math.atan2(vz, vx) * 100) * 7919 + Math.round(vy * 100) * 104729 + seed + i * 31;
+      const j = hash2(key, i, 3);
+      if (rad > r * .6) {                                       // outer ring: jagged branch tips that droop
+        const sc = .72 + j * .6;                              // more uneven branch lengths
+        p.setX(k, vx * sc); p.setZ(k, vz * sc); p.setY(k, vy - .12 - j * .14);
+      } else if (rad > .01) { p.setX(k, vx * (.9 + j * .2)); p.setZ(k, vz * (.9 + j * .2)); }
+      const shade = THREE.MathUtils.clamp(f * .7 + (vy / h + .5) * .35 + (j - .5) * .25, 0, 1);
+      col.copy(dark).lerp(light, shade); colors.push(col.r, col.g, col.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, firMat);
+    m.position.y = y + h / 2; m.rotation.y = rnd(0, Math.PI * 2); m.castShadow = true;
+    t.add(m);
+  }
+  t.rotation.z = lean; t.rotation.x = rnd(-.05, .05);
+  t.position.set(x, 0, z); t.scale.setScalar(s * .9);
+  return t;
+}
+
+function addBox(cx, cz, yaw, w, len, y0, rise, mat) {
+  platforms.push({ type: 'box', cx, cz, yaw, w, len, y0, rise, mat });
+  const thick = mat === 'stone' ? 1.2 : 0.4;
+  const hyp = Math.hypot(len, rise), pitch = Math.atan2(rise, len);
+  let material;
+  if (mat === 'plank') {
+    const t = plankTex.clone(); t.needsUpdate = true; t.repeat.set(1, hyp / 2);
+    const tb = plankT.bump.clone(); tb.needsUpdate = true; tb.repeat.copy(t.repeat);
+    material = new THREE.MeshStandardMaterial({ map: t, bumpMap: tb, bumpScale: 1.2, roughness: .85 });
+  } else material = M.stone;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, thick, hyp), material);
+  m.rotation.set(pitch, -yaw, 0, 'YXZ');
+  // Sink the visual top a hair below the walkable surface so it never shares a plane with an
+  // island top / stone joint it overlaps (that caused flickering z-fighting at the junctions).
+  const sink = mat === 'stone' ? 0.015 : 0.03;
+  m.position.set(cx, y0 + rise / 2 - thick / 2 / Math.cos(pitch) - sink, cz);
+  m.castShadow = m.receiveShadow = true;
+  levelGroup.add(m);
+  if (mat === 'plank') {        // small support beams under the planks
+    const [fx, fz] = fwdOf(yaw), rx = Math.cos(yaw), rz = Math.sin(yaw);
+    for (const s of [-1, 1]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, hyp), M.trunk);
+      b.rotation.copy(m.rotation);
+      b.position.set(cx + rx * s * (w / 2 - .1), y0 + rise / 2 - thick - .06, cz + rz * s * (w / 2 - .1));
+      levelGroup.add(b);
+    }
+  }
+}
+
+function addGem(x, y, z) {
+  const m = makeHeartLogo(gemGeo, gemMats);
+  m.position.set(x, y, z);
+  m.userData = { taken: false, base: y, ph: Math.random() * 6 };
+  levelGroup.add(m); gems.push(m);
+}
+
+function addFlag(x, y, z) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.4, 6), M.trunk); pole.position.y = 1.2;
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(.9, .55), M.flag.clone()); flag.position.set(.45, 2.05, 0);
+  flag.material.color.set('#9aa7b8');
+  g.add(pole, flag); g.position.set(x, y, z);
+  levelGroup.add(g);
+  return flag;
+}
+
+function heightAt(x, z, maxY) {
+  let best = -Infinity;
+  for (const p of platforms) {
+    let h;
+    if (p.type === 'cyl') {
+      const dx = x - p.cx, dz = z - p.cz;
+      if (dx * dx + dz * dz > p.r * p.r) continue;
+      h = p.y;
+    } else {
+      const dx = x - p.cx, dz = z - p.cz;
+      const fx = Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+      const along = dx * fx + dz * fz, side = dx * Math.cos(p.yaw) + dz * Math.sin(p.yaw);
+      if (Math.abs(along) > p.len / 2 || Math.abs(side) > p.w / 2) continue;
+      h = p.y0 + p.rise * (along / p.len + .5);
+    }
+    if (h <= maxY && h > best) best = h;
+  }
+  return best;
+}
+
+/* ---------- levels (turtle path: each op moves the builder forward) ---------- */
+const LEVELS = [
+  { name: 'Pierwsze kroki', ops: [
+    ['island', 9], ['bridge', 14, 3.6], ['island', 6, 40], ['bridge', 16, 3],
+    ['island', 6, -60], ['ramp', 12, 3, 3.4], ['island', 7, 0], ['bridge', 10, 2.6],
+    ['gap', 3, -3], ['island', 7, 70], ['bridge', 14, 2.4], ['island', 6, -30],
+    ['bridge', 12, 2.2], ['finish', 8]] },
+  { name: 'Zygzak', ops: [
+    ['island', 9], ['bridge', 12, 2.6], ['joint', 2.8, 40], ['bridge', 9, 2.2], ['joint', 2.6, -80],
+    ['bridge', 9, 2.2], ['joint', 2.6, 40], ['bridge', 6, 2.2], ['island', 6, 0], ['bridge', 6, 2.4],
+    ['gap', 4, 0], ['island', 6, -45], ['bridge', 18, 1.7], ['island', 6, 60], ['ramp', 14, 4, 2.4],
+    ['island', 6, -20], ['gap', 4, -4], ['island', 7, 50], ['bridge', 10, 1.7], ['joint', 2, -40],
+    ['bridge', 10, 1.7], ['finish', 8]] },
+  { name: 'Ponad chmurami', ops: [
+    ['island', 9], ['bridge', 20, 1.5], ['island', 5, 50], ['ramp', 10, 3, 2], ['joint', 2.4, 55],
+    ['ramp', 10, 3, 2], ['joint', 2.4, 55], ['ramp', 10, 3, 1.8], ['island', 6, -30], ['gap', 5, 0],
+    ['island', 5, -50], ['bridge', 8, 1.4], ['gap', 4, -2], ['island', 5, 70], ['bridge', 14, 1.3],
+    ['joint', 1.8, -45], ['bridge', 10, 1.3], ['joint', 1.8, 45], ['bridge', 10, 1.2], ['island', 5, 0],
+    ['gap', 5, 0.5], ['finish', 9]] },
+];
+
+let flags = [];
+function buildLevel(idx) {
+  scene.remove(levelGroup);
+  levelGroup.traverse(o => { if (o.geometry && !sharedGeos.has(o.geometry)) o.geometry.dispose(); });
+  levelGroup = new THREE.Group(); scene.add(levelGroup);
+  platforms = []; gems = []; checkpoints = []; flags = []; finish = null;
+
+  let x = 0, z = 0, y = 0, h = 0;
+  for (const op of LEVELS[idx].ops) {
+    let [fx, fz] = fwdOf(h);
+    const kind = op[0];
+    if (kind === 'island' || kind === 'finish') {
+      const r = op[1], turn = (op[2] || 0) * DEG;
+      const cx = x + fx * (r - .6), cz = z + fz * (r - .6);
+      platforms.push({ type: 'cyl', cx, cz, r, y });
+      addIsland(cx, cz, y, r);
+      h += turn;
+      checkpoints.push({ x: cx, z: cz, y, h, r });
+      if (kind === 'finish') {
+        // big floating heart facing the incoming player; the ball rolls under it
+        const heart = makeHeartLogo(bigHeartGeo, bigHeartMats);
+        heart.position.set(cx, y + 3.4, cz); heart.rotation.y = -h;
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(2.2, 48),
+          new THREE.MeshBasicMaterial({ color: '#ff6b6b', transparent: true, opacity: .35, depthWrite: false }));
+        disc.rotation.x = -Math.PI / 2; disc.position.set(cx, y + .02, cz);
+        levelGroup.add(heart, disc);
+        finish = { x: cx, z: cz, y, heart, disc, yaw: -h };
+      } else if (checkpoints.length > 1) {
+        flags.push(addFlag(cx + Math.cos(h) * (r - 1.2), y, cz + Math.sin(h) * (r - 1.2)));
+      } else flags.push(null);
+      if (checkpoints.length > 1 && kind !== 'finish') addGem(cx, y + .9, cz);
+      [fx, fz] = fwdOf(h);
+      x = cx + fx * (r - .6); z = cz + fz * (r - .6);
+    } else if (kind === 'bridge' || kind === 'ramp') {
+      const len = op[1], rise = kind === 'ramp' ? op[2] : 0, w = kind === 'ramp' ? op[3] : op[2];
+      addBox(x + fx * len / 2, z + fz * len / 2, h, w, len, y, rise, 'plank');
+      const n = Math.floor(len / 5);
+      for (let i = 1; i <= n; i++) { const t = i / (n + 1); addGem(x + fx * len * t, y + rise * t + .9, z + fz * len * t); }
+      x += fx * len; z += fz * len; y += rise;
+    } else if (kind === 'joint') {
+      const w = op[1];
+      addBox(x, z, h, w, w, y, 0, 'stone');
+      h += op[2] * DEG;
+    } else if (kind === 'gap') {
+      const len = op[1], dy = op[2];
+      for (const t of [.25, .5, .75]) addGem(x + fx * len * t, y + dy * t + .9 + Math.sin(t * Math.PI) * 1.4, z + fz * len * t);
+      x += fx * len; z += fz * len; y += dy;
+    }
+  }
+
+  // bounds of the path
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity; lowestY = Infinity;
+  for (const c of checkpoints) { minX = Math.min(minX, c.x); maxX = Math.max(maxX, c.x); minZ = Math.min(minZ, c.z); maxZ = Math.max(maxZ, c.z); lowestY = Math.min(lowestY, c.y); }
+  bounds = { minX, maxX, minZ, maxZ };
+
+  // decorative far islands
+  for (let i = 0; i < 26; i++) {
+    let px, pz, ok = false, tries = 0;
+    while (!ok && tries++ < 30) {
+      px = rnd(minX - 90, maxX + 90); pz = rnd(minZ - 90, maxZ + 90);
+      ok = checkpoints.every(c => Math.hypot(c.x - px, c.z - pz) > 26) && platforms.every(p => Math.hypot(p.cx - px, p.cz - pz) > 22);
+    }
+    if (ok) addIsland(px, pz, rnd(-25, 18), rnd(3, 9), true);
+  }
+
+  // cloud sea
+  cloudGroup.clear();
+  for (let i = 0; i < 120; i++) makeCloud(rnd(minX - 220, maxX + 220), rnd(-46, -30) + lowestY, rnd(minZ - 220, maxZ + 220), rnd(4, 10));
+  // mid-height clouds: never on top of an island/bridge at its own level (they'd hide the track)
+  const blocksTrack = (x, y, z, size) => {
+    const reach = size * 5;                                    // rough horizontal radius of a cloud of this size
+    for (const p of platforms) {
+      const py = p.type === 'cyl' ? p.y : p.y0 + p.rise / 2;
+      if (y < py - 10 - reach * .3 || y > py + 9 + reach * .3) continue;       // well above/below: fine
+      const pr = p.type === 'cyl' ? p.r : Math.max(p.w, p.len) / 2;
+      if (Math.hypot(x - p.cx, z - p.cz) < pr + reach + 2) return true;
+    }
+    return false;
+  };
+  for (let i = 0; i < 30; i++) {
+    for (let tries = 0; tries < 25; tries++) {
+      const x = rnd(minX - 200, maxX + 200), y = rnd(-10, 30), z = rnd(minZ - 200, maxZ + 200), sz = rnd(3, 7);
+      if (!blocksTrack(x, y, z, sz)) { makeCloud(x, y, z, sz); break; }
+    }
+  }
+  // fixed big low clouds over chosen islands (index into checkpoints: 0 = start island, 3 = 4th island).
+  // ahead = metres past the island centre along the path, so it sits at the top of the frame as you approach.
+  // bigger and lower: the play camera (~3.5 m above the ball) brushes through their lower edges
+  // they sit BESIDE the island (side = metres beyond its edge), never over its middle
+  const FIXED_CLOUDS = [{ island: 0, ahead: 16, side: 4, height: 5, size: 2.2 },
+                        { island: 3, ahead: 2, side: 4, height: 5, size: 2.4 }];
+  for (const fc of FIXED_CLOUDS) {
+    const c = checkpoints[fc.island]; if (!c) continue;
+    const fx = Math.sin(c.h), fz = -Math.cos(c.h);
+    let off = c.r + fc.side;                                    // from the island centre: past its edge
+    for (let k = 0; k < 12; k++) {                              // slide further out if it would sit on another part of the track
+      const px = c.x + Math.cos(c.h) * off + fx * fc.ahead, pz = c.z + Math.sin(c.h) * off + fz * fc.ahead;
+      if (!blocksTrack(px, c.y + fc.height, pz, fc.size * .6)) break;
+      off += 2;
+    }
+    makeCloud(c.x + Math.cos(c.h) * off + fx * fc.ahead, c.y + fc.height, c.z + Math.sin(c.h) * off + fz * fc.ahead, fc.size);
+    cloudGroup.children[cloudGroup.children.length - 1].userData.v = 0;   // stays put
+  }
+
+}
+
+/* ---------- ball ---------- */
+const R = 0.5;
+const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32),
+  new THREE.MeshPhysicalMaterial({ map: marbleTex, metalness: 1, roughness: 1, sheen: .4, sheenRoughness: .6, sheenColor: '#ffe2a8' }));
+{
+  // satin gold bands (metal) + matte navy gaps: roughness/metalness come from the PBR map
+  const mat = ball.material;
+  if (window.BALL_PBR) {
+    const pbr = new THREE.TextureLoader().load(window.BALL_PBR);
+    mat.roughnessMap = mat.metalnessMap = pbr;
+  } else { mat.metalness = .2; mat.roughness = .35; }
+  // raised gold stripes: rounded bevel on every gold edge catches a thin highlight
+  if (window.BALL_NORMAL) {
+    mat.normalMap = new THREE.TextureLoader().load(window.BALL_NORMAL);
+    mat.normalScale.set(1, 1);
+  }
+  // studio reflections only on the ball, so gold reads as gold (not olive)
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  mat.envMap = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  mat.envMapIntensity = 0.95;
+  mat.toneMapped = false;   // keep brand colours exact (no ACES desaturation)
+  // Cast the shadow from the FRONT faces. Three's default (back faces) puts the ball's underside at
+  // almost the same light-depth as the ground it touches, which left a lit hole in the shadow centre.
+  mat.shadowSide = THREE.FrontSide;
+  mat.transparent = true;   // lets the ball fade into the clouds when it falls
+  // Gold gradient in WORLD space: pale gold on top, deep orange at the bottom, whatever way
+  // the ball has rolled. Gold areas are found via the metalness map (navy has metalness 0).
+  if (window.BALL_PBR) {
+    const uPale = { value: new THREE.Color('#eecc70') }, uMid = { value: new THREE.Color('#e6a438') },
+          uDeep = { value: new THREE.Color('#c8741e') };
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { uPale, uMid, uDeep });
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 uPale, uMid, uDeep;')
+        .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+          {
+            float wy = clamp((vec4(normal, 0.0) * viewMatrix).y, -1.0, 1.0);   // world-space up component
+            vec3 gold = wy > 0.0 ? mix(uMid, uPale, wy) : mix(uMid, uDeep, -wy);
+            float goldMask = clamp(metalnessFactor / 0.68, 0.0, 1.0);
+            diffuseColor.rgb = mix(diffuseColor.rgb, gold, goldMask);
+          }`);
+    };
+  }
+  mat.needsUpdate = true;
+}
+// logo faces +Z, which is toward the camera at the start
+ball.castShadow = true;
+scene.add(ball);
+
+/* contact shadow: small dark spot exactly where the ball touches the ground (only when close to it) */
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({
+  map: canvasTex(128, 128, (g, w, h) => {
+    const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+    gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(.3, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, false),
+  transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+contact.rotation.x = -Math.PI / 2; contact.renderOrder = 1;
+scene.add(contact);
+function updateContact() {
+  const surf = heightAt(S.pos.x, S.pos.z, S.pos.y);
+  const h = S.pos.y - R - surf;                       // gap between ball and ground
+  const k = isFinite(surf) ? 1 - h / .7 : 0;        // fades out within 70 cm of height
+  contact.visible = k > 0 && ball.visible;
+  if (!contact.visible) return;
+  contact.position.set(S.pos.x, surf + .012, S.pos.z);
+  contact.scale.setScalar(R * 1.25 * (1 + h * .8));
+  contact.material.opacity = k * k * ball.material.opacity;
+}
+
+
+const S = { pos: new THREE.Vector3(), vel: new THREE.Vector3(), heading: 0, camH: 0, grounded: false, coyote: 0,
+  lastGroundY: 0, groundVy: 0, cp: 0, falling: 0, gemsTaken: 0, time: 0, falls: 0 };
+
+/* ---------- input ---------- */
+const keys = {};
+let jumpQueued = false;
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (state === 'ready' && !e.repeat && e.code !== 'Escape' && e.code !== 'KeyM' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (e.code === 'Space') e.preventDefault();
+    go(); return;
+  }
+  if (e.code === 'Space') { jumpQueued = true; e.preventDefault(); }
+  if (e.code === 'KeyR' && state === 'play') restartLevel();
+  if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'play' || state === 'pause')) togglePause();
+  if (e.code === 'Enter' && overlayAction) overlayAction();
+  if (e.code === 'KeyM') { ensureAudio(); setMuted(!AUD.muted); }
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('pointerdown', e => { if (state === 'ready' && e.target.id !== 'mute') go(); });
+document.getElementById('mute').addEventListener('click', e => { e.stopPropagation(); ensureAudio(); setMuted(!AUD.muted); });
+const touch = { L: false, R: false, F: false, B: false };
+for (const [id, k] of [['tL', 'L'], ['tR', 'R'], ['tF', 'F'], ['tB', 'B'], ['tJ', 'J']]) {
+  const el = document.getElementById(id);
+  const on = e => { e.preventDefault(); el.classList.add('on'); if (k === 'J') jumpQueued = true; else touch[k] = true; ensureAudio(); };
+  const off = e => { e.preventDefault(); el.classList.remove('on'); touch[k] = false; };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off);
+  el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+}
+const left = () => keys.ArrowLeft || keys.KeyA || touch.L;
+const right = () => keys.ArrowRight || keys.KeyD || touch.R;
+const boost = () => keys.ArrowUp || keys.KeyW || touch.F;
+const brake = () => keys.ArrowDown || keys.KeyS || touch.B;
+
+/* ---------- sound: Web Audio synth (wind, rolling, effects with a little reverb) ---------- */
+const AUD = { ctx: null, out: null, rev: null, white: null, brown: null, roll: null, surf: null, lfo: null, lfoDepth: null,
+  muted: (() => { try { return localStorage.getItem('skyball-muted') === '1'; } catch (e) { return false; } })() };
+function ensureAudio() {
+  if (AUD.ctx) { if (AUD.ctx.state === 'suspended') AUD.ctx.resume(); return; }
+  try {
+    const ctx = AUD.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
+    AUD.out = ctx.createGain(); AUD.out.gain.value = AUD.muted ? 0 : .9; AUD.out.connect(comp);
+    // short airy reverb
+    const len = ctx.sampleRate * 1.8 | 0, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    const conv = ctx.createConvolver(); conv.buffer = ir;
+    AUD.rev = ctx.createGain(); AUD.rev.gain.value = .35; AUD.rev.connect(conv); conv.connect(AUD.out);
+    // noise buffers
+    const n = ctx.sampleRate * 2;
+    AUD.white = ctx.createBuffer(1, n, ctx.sampleRate); AUD.brown = ctx.createBuffer(1, n, ctx.sampleRate);
+    const w = AUD.white.getChannelData(0), br = AUD.brown.getChannelData(0); let last = 0;
+    for (let i = 0; i < n; i++) { w[i] = Math.random() * 2 - 1; last = (last + .02 * w[i]) / 1.02; br[i] = last * 3.5; }
+    // continuous layers (gains driven every frame in updateAudio)
+    const layer = (buf, type, freq, q) => {
+      const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = 0;
+      src.connect(f).connect(g).connect(AUD.out); src.start();
+      return { f, g };
+    };
+    AUD.roll = layer(AUD.brown, 'lowpass', 160, .7);      // ball rumble (low body)
+    AUD.surf = layer(AUD.white, 'bandpass', 1500, 1);     // surface texture (grit / rustle / wood)
+    // amplitude wobble at the ball's rotation rate -> reads as "rolling" instead of plain noise
+    const am = ctx.createGain(); am.gain.value = 1;
+    AUD.roll.g.disconnect(); AUD.roll.g.connect(am).connect(AUD.out);
+    AUD.lfo = ctx.createOscillator(); AUD.lfo.frequency.value = 2;
+    AUD.lfoDepth = ctx.createGain(); AUD.lfoDepth.gain.value = 0;
+    AUD.lfo.connect(AUD.lfoDepth).connect(am.gain); AUD.lfo.start();
+  } catch (e) { AUD.ctx = null; }
+}
+function setMuted(m) {
+  AUD.muted = m;
+  try { localStorage.setItem('skyball-muted', m ? '1' : '0'); } catch (e) {}
+  if (AUD.out) AUD.out.gain.setTargetAtTime(m ? 0 : .9, AUD.ctx.currentTime, .05);
+  const b = document.getElementById('mute'); if (b) b.textContent = m ? '🔇' : '🔊';
+}
+function tone(freq, { at = 0, dur = .3, type = 'sine', vol = .15, to = 0, attack = .005, rev = .3 } = {}) {
+  if (!AUD.ctx) return;
+  const ctx = AUD.ctx, t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  o.connect(g); g.connect(AUD.out);
+  if (rev) { const s2 = ctx.createGain(); s2.gain.value = rev; g.connect(s2).connect(AUD.rev); }
+  o.start(t); o.stop(t + dur + .05);
+}
+function noise({ at = 0, dur = .3, type = 'bandpass', f0 = 800, f1 = 0, q = 1, vol = .2, attack = .01, rev = 0, brown = false } = {}) {
+  if (!AUD.ctx) return;
+  const ctx = AUD.ctx, t = ctx.currentTime + at, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = brown ? AUD.brown : AUD.white;
+  f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t);
+  if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+  src.connect(f).connect(g); g.connect(AUD.out);
+  if (rev) { const s2 = ctx.createGain(); s2.gain.value = rev; g.connect(s2).connect(AUD.rev); }
+  src.start(t, Math.random()); src.stop(t + dur + .05);
+}
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+let pickCombo = 0, lastPick = -9;
+const sfx = {
+  pick() {                                            // bright chime that climbs while you chain hearts
+    const now = performance.now() / 1000;
+    pickCombo = now - lastPick < 1.6 ? Math.min(pickCombo + 1, PENTA.length - 1) : 0; lastPick = now;
+    const f = 880 * Math.pow(2, PENTA[pickCombo] / 12);
+    tone(f, { dur: .5, vol: .11, rev: .5 }); tone(f * 2, { dur: .25, vol: .04, rev: .5 }); tone(f * 1.5, { at: .06, dur: .4, vol: .05, rev: .5 });
+  },
+  jump() { noise({ dur: .28, f0: 500, f1: 1800, q: 1.2, vol: .1 }); tone(180, { dur: .22, vol: .07, to: 300, type: 'triangle', rev: 0 }); },
+  land(v, q = 1) { const k = Math.min(1, v / 14) * q; tone(95, { dur: .18, vol: .25 * k, to: 45, rev: 0 }); noise({ dur: .12, type: 'lowpass', f0: 500, vol: .2 * k, brown: true }); },
+  clack(v) {                                         // hollow "tok" of a board seam
+    const k = Math.min(1, v / 9);
+    tone(150 + Math.random() * 40, { dur: .09, vol: .06 * k, to: 110, rev: .08 });
+    noise({ dur: .04, f0: 1100 + Math.random() * 500, q: 2.5, vol: .025 * k, attack: .002 });
+  },
+  checkpoint() { tone(784, { dur: .7, vol: .08, type: 'triangle', rev: .6 }); tone(1175, { at: .1, dur: .9, vol: .07, type: 'triangle', rev: .6 }); },
+  fall() { (FALL_SOUND === 'doppler' ? sfx.fallDoppler : sfx.fallWind)(); },
+  fallWind() {                                       // "vshhhh": rushing wind that swells, then fades into the clouds
+    noise({ dur: FALL_TIME, f0: 900, f1: 2600, q: .45, vol: .12, attack: .9, rev: .25 });
+    noise({ dur: FALL_TIME, f0: 260, f1: 520, q: .7, vol: .07, attack: .9, brown: true });
+  },
+  fallDoppler() {                                    // wind gust flying past: pitch high on approach, drops after the pass
+    if (!AUD.ctx) return;
+    const ctx = AUD.ctx, t = ctx.currentTime, T = FALL_TIME + .9, tp = .65;   // longer; tp = moment of passing by
+    const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (pan) { pan.pan.setValueAtTime(-.7, t); pan.pan.linearRampToValueAtTime(0, t + tp); pan.pan.linearRampToValueAtTime(.7, t + T); }
+    const out = ctx.createGain(); out.gain.value = 1;
+    if (pan) { out.connect(pan); pan.connect(AUD.out); } else out.connect(AUD.out);
+    const s2 = ctx.createGain(); s2.gain.value = .3; out.connect(s2).connect(AUD.rev);
+    const layer = (q, vol, mul) => {
+      const src = ctx.createBufferSource(); src.buffer = AUD.white; src.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = q;
+      f.frequency.setValueAtTime(1700 * mul, t);
+      f.frequency.exponentialRampToValueAtTime(2500 * mul, t + tp);          // approaching: pitch up
+      f.frequency.exponentialRampToValueAtTime(520 * mul, t + tp + .8);      // passed: sharp drop
+      f.frequency.exponentialRampToValueAtTime(300 * mul, t + T);            // receding
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + tp);                       // loudest when it passes
+      g.gain.exponentialRampToValueAtTime(vol * .18, t + tp + .9);
+      g.gain.exponentialRampToValueAtTime(.0001, t + T);
+      src.connect(f).connect(g).connect(out); src.start(t, Math.random()); src.stop(t + T + .1);
+    };
+    layer(3.5, .2, 1);      // pitched core: makes the Doppler slide audible
+    layer(.5, .09, .7);     // broad air around it
+  },
+  win() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, { at: i * .12, dur: 1.2, vol: .09, type: 'triangle', rev: .6 }); tone(f * 2, { at: i * .12, dur: .5, vol: .025, rev: .6 }); });
+    [261.63, 329.63, 392].forEach(f => tone(f, { at: .5, dur: 2.2, vol: .05, attack: .3, rev: .7 }));
+  },
+};
+/* continuous wind + rolling, run every frame */
+function surfaceAt(x, z, maxY) {
+  let best = null, bh = -Infinity;
+  for (const p of platforms) {
+    let h;
+    if (p.type === 'cyl') { const dx = x - p.cx, dz = z - p.cz; if (dx * dx + dz * dz > p.r * p.r) continue; h = p.y; }
+    else {
+      const dx = x - p.cx, dz = z - p.cz, fx = Math.sin(p.yaw), fz = -Math.cos(p.yaw);
+      const along = dx * fx + dz * fz, side = dx * Math.cos(p.yaw) + dz * Math.sin(p.yaw);
+      if (Math.abs(along) > p.len / 2 || Math.abs(side) > p.w / 2) continue;
+      h = p.y0 + p.rise * (along / p.len + .5);
+    }
+    if (h <= maxY && h > bh) { bh = h; best = p; }
+  }
+  return best;
+}
+let woodDist = 0;
+function updateAudio(dt, t) {
+  if (!AUD.ctx) return;
+  const now = AUD.ctx.currentTime, hv = Math.hypot(S.vel.x, S.vel.z);
+  const playing = state === 'play' || state === 'ready';
+  // (no background wind)
+  // rolling = low rumble (pulsing at the rotation rate) + a surface layer that depends on the material
+  let body = 0, bodyCut = 160, tex = 0, texF = 1500, texQ = 1;
+  if (state === 'play' && S.grounded && hv > .2) {
+    const p = surfaceAt(S.pos.x, S.pos.z, S.pos.y - R + .05), kind = !p ? '' : p.type === 'cyl' ? 'grass' : p.mat;
+    const sp = Math.min(1, hv / 12);
+    if (kind === 'plank') {            // hollow wooden bridge: deeper body, woody mid, board seams
+      body = .16 * sp; bodyCut = 220 + hv * 12; tex = .0175 * sp; texF = 750; texQ = 1.6;   // half as loud
+      woodDist += hv * dt; if (woodDist > .5) { woodDist = 0; sfx.clack(hv); }
+    } else if (kind === 'stone') {     // concrete: firm rumble + fine grit
+      body = .26 * sp; bodyCut = 180 + hv * 10; tex = .03 * sp; texF = 3200; texQ = .6;
+    } else if (kind === 'grass') {     // grass: quiet, soft rustle that gently swells and fades
+      const breathe = .55 + .45 * vnoise(t * 3.1, .5, 4096, 4, 7) + .2 * (vnoise(t * 9.7, 1.5, 4096, 4, 9) - .5);
+      body = .03 * sp; bodyCut = 90; tex = .012 * sp * breathe; texF = 1700 + 500 * breathe; texQ = .35;
+    }
+  }
+  AUD.roll.g.gain.setTargetAtTime(body, now, .05);
+  AUD.roll.f.frequency.setTargetAtTime(bodyCut, now, .05);
+  AUD.surf.g.gain.setTargetAtTime(tex, now, .05);
+  AUD.surf.f.frequency.setTargetAtTime(texF, now, .1);
+  AUD.surf.f.Q.setTargetAtTime(texQ, now, .1);
+  AUD.lfo.frequency.setTargetAtTime(Math.max(.5, hv / (2 * Math.PI * R)), now, .1);   // one bump per revolution
+  AUD.lfoDepth.gain.setTargetAtTime(body > 0 ? .35 : 0, now, .1);
+}
+
+/* ---------- game flow ---------- */
+let state = 'menu', levelIdx = 0, overlayAction = null;
+const overlay = document.getElementById('overlay'), card = document.getElementById('card'), msgEl = document.getElementById('msg');
+let msgTimer = 0;
+function flash(text, t = 1.2) { msgEl.textContent = text; msgEl.style.opacity = 1; msgTimer = t; }
+
+function showOverlay(html, btnText, action) {
+  card.innerHTML = html + (btnText ? `<button class="big" id="ovBtn">${btnText}</button>` : '');
+  overlay.style.display = 'flex';
+  overlayAction = action ? () => { ensureAudio(); action(); } : null;
+  if (btnText) document.getElementById('ovBtn').onclick = overlayAction;
+  card.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { ensureAudio(); startLevel(+b.dataset.lvl); });
+}
+function hideOverlay() { overlay.style.display = 'none'; overlayAction = null; overlay.classList.remove('contact'); card.classList.remove('contact'); }
+
+function menu() {
+  state = 'menu';
+  showOverlay(`<h1>SKY BALL</h1>
+    <p>Tocz się po wyspach wysoko ponad chmurami. Zbieraj serduszka i dotrzyj do wielkiego serca. Nie spadnij!</p>
+    <div class="keys">
+      <span><kbd>←</kbd> <kbd>→</kbd></span><span>skręt</span>
+      <span><kbd>↑</kbd> / <kbd>↓</kbd></span><span>szybciej / hamuj</span>
+      <span><kbd>Spacja</kbd></span><span>skok</span>
+      <span><kbd>R</kbd> · <kbd>P</kbd></span><span>od nowa · pauza</span>
+    </div>
+    <div class="levels">${LEVELS.map((l, i) => `<button data-lvl="${i}">${i + 1}. ${l.name}</button>`).join('')}</div>`,
+    'Graj', () => startLevel(0));
+}
+
+function startLevel(i) {
+  levelIdx = i;
+  buildLevel(i);
+  S.cp = 0; S.gemsTaken = 0; S.time = 0; S.falls = 0; S.landedOnce = false;
+  respawn(true);
+  hideOverlay();
+  // hover above the start island showing the logo side of the ball, until the player presses something
+  const c = checkpoints[0];
+  S.readyY = c.y + R + READY.hover;
+  S.pos.y = S.readyY;
+  camOff = READY.camAbove - R - READY.hover; camDist = READY.dist; lookOff = READY.look;   // start already in the low pose
+  camY = S.readyY + camOff;
+  ball.quaternion.setFromEuler(new THREE.Euler(READY.pitch, -c.h, 0, 'YXZ'));   // logo (+Z) faces the camera
+  state = 'ready';
+  const st = document.getElementById('startTitle'); st.textContent = LEVELS[i].name; st.classList.add('on');
+  document.getElementById('howto').classList.add('on');
+}
+function go() {
+  ensureAudio();
+  state = 'play';
+  S.vel.set(0, 0, 0); S.grounded = false; S.coyote = 0; jumpQueued = false;
+  document.getElementById('howto').classList.remove('on');
+  document.getElementById('startTitle').classList.remove('on');
+}
+function restartLevel() { startLevel(levelIdx); }
+
+function respawn(first) {
+  const c = checkpoints[S.cp];
+  S.pos.set(c.x, c.y + R + (first ? 0 : 2.5), c.z);
+  S.vel.set(0, 0, 0);
+  S.heading = S.camH = c.h;
+  S.grounded = false; S.falling = 0; S.lastGroundY = c.y; S.fallSfx = false;
+  camY = c.y + 3.2;
+}
+
+function togglePause() {
+  if (state === 'play') { state = 'pause'; showOverlay('<h2>Pauza</h2>', 'Wznów', togglePause); }
+  else { hideOverlay(); state = 'play'; }
+}
+
+/* Final screen = new-business contact card (instead of "level complete") */
+const CONTACT = {
+  phone: '+48 501 218 473',
+  email: 'tomek@weareendless.pl',
+  website: 'https://weareendless.pl/',
+  address: ['al. Niepodległości 124', '00-608 Warszawa'],
+  avatar: 'assets/contact_avatar.jpg',
+};
+function win() {
+  state = 'won';
+  sfx.win();
+  const tel = 'tel:' + CONTACT.phone.replace(/\s+/g, '');
+  showOverlay(`
+    <img class="avatar" src="${CONTACT.avatar}" alt="">
+    <h2>Zacznijmy współpracę<br>i wznieśmy się razem<br>ponad chmury!</h2>
+    <div class="rows">
+      <div><a href="${tel}">${CONTACT.phone}</a><br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>
+      <div>${CONTACT.address.join('<br>')}</div>
+    </div>
+    <a class="site" href="${CONTACT.website}" target="_blank" rel="noopener">${CONTACT.website.replace(/^https?:\/\//, '').replace(/\/$/, '')} ↗</a>
+`,
+    'Zagraj jeszcze raz', () => startLevel(START_LEVEL));
+  overlay.classList.add('contact'); card.classList.add('contact');
+}
+
+/* encouragement shown when you reach a checkpoint (random, never the same twice in a row) */
+const CHEERS = ['Super ci idzie!', 'Brawo!', 'Jedziemy dalej!', 'Wow, wow, wow!', 'Jesteś super!',
+                'Tak trzymaj!', 'Świetnie!', 'Ale jazda!'];
+let lastCheer = -1;
+function cheer() {
+  let i; do { i = (Math.random() * CHEERS.length) | 0; } while (i === lastCheer && CHEERS.length > 1);
+  lastCheer = i; return CHEERS[i];
+}
+
+/* ---------- physics ---------- */
+// simulate the ballistic path ~1.3 s ahead: true if the ball won't touch any platform (= it's falling off)
+function willMissGround() {
+  let x = S.pos.x, y = S.pos.y, z = S.pos.z, vy = S.vel.y;
+  for (let i = 0; i < 26; i++) {
+    const dt = .05; x += S.vel.x * dt; z += S.vel.z * dt; vy -= G * dt; y += vy * dt;
+    const surf = heightAt(x, z, y - R + .6);
+    if (surf > -Infinity && y - R <= surf + .05) return false;
+  }
+  return true;
+}
+const BOUNCE = 0.38, BOUNCE_MIN = 2.6;   // share of landing speed returned as a hop; below this it just settles
+const SPIN = 0.5;   // visual spin vs. physically correct rolling (lower = calmer stripes, less strobing)
+const GRIP = 3.2;                        // how fast the ball follows the steering (lower = more inertia/slide)
+const FALL_SOUND = 'doppler';   // 'doppler' = gust flying past (pitch drops) | 'wind' = steady "vshhh"
+const FALL_TIME = 2.4;   // seconds of free fall (camera following) before respawning
+const G = 22, TURN = 2.3, JUMP = 7.5;
+const tmpQ = new THREE.Quaternion(), tmpAxis = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+
+function step(dt) {
+  const turn = (right() ? 1 : 0) - (left() ? 1 : 0);
+  S.heading += turn * TURN * dt;
+  const fx = Math.sin(S.heading), fz = -Math.cos(S.heading);
+  const target = boost() ? 13 : brake() ? 2.5 : 7.5;
+
+  if (S.grounded) {
+    const k = 1 - Math.exp(-GRIP * dt);
+    S.vel.x += (fx * target - S.vel.x) * k;
+    S.vel.z += (fz * target - S.vel.z) * k;
+  } else {
+    S.vel.y -= G * dt;
+    const k = 1 - Math.exp(-0.8 * dt);  // a bit of air control
+    S.vel.x += (fx * target - S.vel.x) * k;
+    S.vel.z += (fz * target - S.vel.z) * k;
+  }
+
+  if (jumpQueued && (S.grounded || S.coyote > 0)) {
+    S.vel.y = JUMP; S.grounded = false; S.coyote = 0; sfx.jump();
+  }
+  jumpQueued = false;
+
+  const prevY = S.pos.y;
+  S.pos.addScaledVector(S.vel, dt);
+
+  const surf = heightAt(S.pos.x, S.pos.z, S.pos.y - R + 0.6);
+  const wasGrounded = S.grounded;
+  if (surf > -Infinity && S.pos.y - R <= surf + (wasGrounded ? 0.3 : 0) && S.vel.y <= 0.01) {
+    const impact = -S.vel.y;
+    if (!wasGrounded && impact > 1.2) sfx.land(impact, impact > 4 ? 1 : .65);   // small after-bounces: quieter tap
+    if (!S.landedOnce && state === 'play') S.landedOnce = true;
+    S.fallSfx = false;
+    S.pos.y = surf + R; S.lastGroundY = surf; S.coyote = 0.12;
+    if (!wasGrounded && impact > BOUNCE_MIN) {
+      // springy landing: bounce back up with part of the impact speed (each hop lower than the last)
+      S.vel.y = impact * BOUNCE; S.grounded = false;
+      S.vel.x *= .94; S.vel.z *= .94;
+    } else {
+      S.vel.y = 0;
+      S.groundVy = (S.pos.y - prevY) / dt;
+      S.grounded = true;
+    }
+  } else {
+    if (wasGrounded) S.vel.y = Math.max(S.vel.y, S.groundVy * 0.9);
+    S.grounded = false;
+    S.coyote -= dt;
+  }
+
+  // rolling rotation
+  const hv = Math.hypot(S.vel.x, S.vel.z);
+  if (hv > 0.001) {
+    tmpAxis.set(S.vel.z, 0, -S.vel.x).normalize();  // UP × vel
+    tmpQ.setFromAxisAngle(tmpAxis, hv * dt / R * SPIN);
+    ball.quaternion.premultiply(tmpQ);
+  }
+
+  // checkpoints
+  if (S.grounded) {
+    for (let i = S.cp + 1; i < checkpoints.length; i++) {
+      const c = checkpoints[i];
+      if (Math.hypot(S.pos.x - c.x, S.pos.z - c.z) < c.r && Math.abs(S.pos.y - R - c.y) < .1) {
+        S.cp = i;
+        const f = flags[i];
+        if (f) { f.material.color.set('#ff5d73'); flash(cheer(), 1.1); }
+      }
+    }
+  }
+
+  // gems
+  // hearts: once the ball is near, they get pulled in (faster the closer they are)
+  const MAGNET = 2.8;
+  for (const g of gems) {
+    if (g.userData.taken) continue;
+    const d = g.position.distanceTo(S.pos);
+    if (d < MAGNET) g.userData.magnet = true;
+    else if (d > MAGNET * 1.5) g.userData.magnet = false;   // e.g. after a fall/respawn: let it go
+    if (g.userData.magnet && S.falling === 0) {
+      const pull = 1 - Math.exp(-dt * (4 + 14 * (1 - Math.min(d, MAGNET) / MAGNET)));
+      g.position.lerp(S.pos, pull);
+      g.scale.setScalar(Math.max(.4, Math.min(1, d / 1.2)));
+    }
+    if (d < 0.75) {
+      g.userData.taken = true; g.visible = false; S.gemsTaken++;
+      sfx.pick();
+    }
+  }
+
+  // finish
+  if (finish && S.grounded && Math.hypot(S.pos.x - finish.x, S.pos.z - finish.z) < 2.2 && Math.abs(S.pos.y - R - finish.y) < .2) win();
+
+  // falling out
+  // start the fall sound early: airborne, heading down, and the predicted path hits no ground
+  if (!S.grounded && !S.fallSfx && S.vel.y < 0 && willMissGround()) { S.fallSfx = true; sfx.fall(); }
+  if (S.pos.y < S.lastGroundY - 4 && S.falling === 0) { S.falling = 0.0001; if (!S.fallSfx) { S.fallSfx = true; sfx.fall(); } }
+  if (S.falling > 0) {
+    S.falling += dt;
+    if (S.falling > FALL_TIME) { S.falls++; respawn(false); flash('Ups! ☁️', .8); }
+  }
+}
+
+/* ---------- camera ---------- */
+let camY = 3, camOff = 3, camDist = 7, lookOff = 0.6;
+// Start pose: ball hovers high, camera stands low on the island and looks UP at it, so the logo
+// is framed against the sky. pitch tilts the logo side toward that low camera.
+const READY = { hover: 3.0, camAbove: 2.4, dist: 4.2, look: -0.6 };   // look < 0: aim below the ball so part of the map shows
+READY.pitch = Math.atan2(R + READY.hover - READY.camAbove, READY.dist);
+function updateCamera(dt) {
+  // before the start: camera at ball height and closer, so the ball reads like the logo
+  const ready = state === 'ready', kc = 1 - Math.exp(-1.6 * dt);   // slow, cinematic pull-back after the start
+  camOff += ((ready ? READY.camAbove - R - READY.hover : 3) - camOff) * kc;
+  camDist += ((ready ? READY.dist : 7) - camDist) * kc;
+  lookOff += ((ready ? READY.look : 0.6) - lookOff) * kc;
+  S.camH += (S.heading - S.camH) * (1 - Math.exp(-7 * dt));
+  const fx = Math.sin(S.camH), fz = -Math.cos(S.camH);
+  // during a fall the camera stays up and watches the ball drop
+  // when falling, the camera dives after the ball (lagging a bit) down through the cloud sea
+  const followY = S.pos.y;
+  camY += (followY + camOff - camY) * (1 - Math.exp(-5 * dt));
+  const dist = camDist + Math.min(2, Math.hypot(S.vel.x, S.vel.z) * 0.12);
+  camera.position.set(S.pos.x - fx * dist, camY, S.pos.z - fz * dist);
+  if (S.falling > 0) camera.lookAt(S.pos.x, S.pos.y - 0.5, S.pos.z);
+  else camera.lookAt(S.pos.x, S.pos.y + lookOff, S.pos.z);
+  sky.position.copy(camera.position);
+  sun.position.set(S.pos.x + 25, S.pos.y + 45, S.pos.z + 15);
+  sun.target.position.copy(S.pos);
+}
+
+/* ---------- loop ---------- */
+const hGems = document.getElementById('hGems'), hTime = document.getElementById('hTime'), hFalls = document.getElementById('hFalls');
+let last = performance.now(), t = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; t += dt;   // dt never negative (first rAF stamp can predate script start)
+
+  if (state === 'ready') {
+    S.pos.y = S.readyY + Math.sin(t * 2) * 0.12;                       // gentle hover
+    ball.quaternion.setFromEuler(new THREE.Euler(READY.pitch, -S.heading + Math.sin(t * 0.8) * 0.12, 0, 'YXZ'));
+  }
+  if (state === 'play') {
+    S.time += dt;
+    const n = 4; for (let i = 0; i < n; i++) step(dt / n);
+  }
+  ball.position.copy(S.pos);
+  // falling: the ball gradually dissolves, as if swallowed by the cloud haze
+  const fade = S.falling > 0 ? 1 - smooth(.4, FALL_TIME - .3, S.falling) : 1;
+  ball.material.opacity = fade; ball.visible = fade > .01;
+  updateContact();
+  if (state !== 'menu') updateCamera(dt);
+  else {  // slow orbit in the menu
+    const a = t * 0.15;
+    camera.position.set(Math.sin(a) * 30, 10, Math.cos(a) * 30 - 10);
+    camera.lookAt(0, 0, -10);
+    sky.position.copy(camera.position);
+    sun.position.set(25, 45, 15); sun.target.position.set(0, 0, -10);
+  }
+
+  for (const g of gems) if (!g.userData.taken) {
+    g.rotation.y += dt * (g.userData.magnet ? 8 : 2);
+    if (!g.userData.magnet) g.position.y = g.userData.base + Math.sin(t * 3 + g.userData.ph) * .12;
+  }
+  if (finish) {
+    finish.heart.rotation.y = finish.yaw + Math.sin(t * 1.2) * .5;
+    finish.heart.position.y = finish.y + 3.4 + Math.sin(t * 2) * .15;
+    const beat = 1 + Math.max(0, Math.sin(t * 6)) ** 8 * .08;   // heartbeat pulse
+    finish.heart.scale.setScalar(beat);
+    finish.disc.material.opacity = .25 + Math.sin(t * 4) * .12;
+  }
+  for (const c of cloudGroup.children) c.position.x += c.userData.v * dt;
+  updateAudio(dt, t);
+
+  hGems.textContent = `❤️ ${S.gemsTaken}/${gems.length}`;
+  hTime.textContent = `⏱ ${S.time.toFixed(1)}`;
+  hFalls.textContent = `☁️ ${S.falls}`;
+  if (msgTimer > 0) { msgTimer -= dt; if (msgTimer <= 0) msgEl.style.opacity = 0; }
+
+  renderer.render(scene, camera);
+}
+
+// No title screen: the ball appears straight away, hovering, on the start level.
+const START_LEVEL = 2;   // 0-based: 2 = level 3 "Ponad chmurami"
+setMuted(AUD.muted);   // apply the saved mute state to the button
+startLevel(START_LEVEL);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
