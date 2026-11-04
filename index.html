@@ -673,6 +673,9 @@ const LEVELS = [
 ];
 
 let flags = [];
+// difficulty: all bridges, ramps and stone pads are made wider than in the level scripts
+const BRIDGE_SCALE = 1.6, BRIDGE_MIN = 2.6;
+const widen = w => Math.max(w * BRIDGE_SCALE, BRIDGE_MIN);
 function buildLevel(idx) {
   scene.remove(levelGroup);
   levelGroup.traverse(o => { if (o.geometry && !sharedGeos.has(o.geometry)) o.geometry.dispose(); });
@@ -706,13 +709,13 @@ function buildLevel(idx) {
       [fx, fz] = fwdOf(h);
       x = cx + fx * (r - .6); z = cz + fz * (r - .6);
     } else if (kind === 'bridge' || kind === 'ramp') {
-      const len = op[1], rise = kind === 'ramp' ? op[2] : 0, w = kind === 'ramp' ? op[3] : op[2];
+      const len = op[1], rise = kind === 'ramp' ? op[2] : 0, w = widen(kind === 'ramp' ? op[3] : op[2]);
       addBox(x + fx * len / 2, z + fz * len / 2, h, w, len, y, rise, 'plank');
       const n = Math.floor(len / 5);
       for (let i = 1; i <= n; i++) { const t = i / (n + 1); addGem(x + fx * len * t, y + rise * t + .9, z + fz * len * t); }
       x += fx * len; z += fz * len; y += rise;
     } else if (kind === 'joint') {
-      const w = op[1];
+      const w = widen(op[1]);
       addBox(x, z, h, w, w, y, 0, 'stone');
       h += op[2] * DEG;
     } else if (kind === 'gap') {
