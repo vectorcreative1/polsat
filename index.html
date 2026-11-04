@@ -93,6 +93,11 @@
     top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 48px)}
   #fs svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
   #fs.show{display:flex}
+  /* phone held upright: controls sit higher, jump above brake in a column */
+  @media (pointer:coarse) and (orientation:portrait){
+    #touch{bottom:9vh;align-items:flex-end}
+    #touch .grp:last-child{flex-direction:column-reverse}
+  }
 </style>
 </head>
 <body>
