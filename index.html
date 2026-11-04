@@ -990,6 +990,10 @@ function noise({ at = 0, dur = .3, type = 'bandpass', f0 = 800, f1 = 0, q = 1, v
   if (rev) { const s2 = ctx.createGain(); s2.gain.value = rev; g.connect(s2).connect(AUD.rev); }
   src.start(t, Math.random()); src.stop(t + dur + .05);
 }
+// Phone speakers barely reproduce < ~300 Hz: low thuds/rumble vanish while bright chimes dominate.
+// On touch devices: quieter chimes, and a mid-range layer added to the low sounds so they stay audible.
+const SMALL_SPEAKER = matchMedia('(pointer:coarse)').matches;
+const CHIME = SMALL_SPEAKER ? .45 : 1;
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 let pickCombo = 0, lastPick = -9;
 const sfx = {
@@ -997,10 +1001,14 @@ const sfx = {
     const now = performance.now() / 1000;
     pickCombo = now - lastPick < 1.6 ? Math.min(pickCombo + 1, PENTA.length - 1) : 0; lastPick = now;
     const f = 880 * Math.pow(2, PENTA[pickCombo] / 12);
-    tone(f, { dur: .5, vol: .11, rev: .5 }); tone(f * 2, { dur: .25, vol: .04, rev: .5 }); tone(f * 1.5, { at: .06, dur: .4, vol: .05, rev: .5 });
+    tone(f, { dur: .5, vol: .11 * CHIME, rev: .5 }); tone(f * 2, { dur: .25, vol: .04 * CHIME, rev: .5 }); tone(f * 1.5, { at: .06, dur: .4, vol: .05 * CHIME, rev: .5 });
   },
   jump() { noise({ dur: .28, f0: 500, f1: 1800, q: 1.2, vol: .1 }); tone(180, { dur: .22, vol: .07, to: 300, type: 'triangle', rev: 0 }); },
-  land(v, q = 1) { const k = Math.min(1, v / 14) * q; tone(95, { dur: .18, vol: .25 * k, to: 45, rev: 0 }); noise({ dur: .12, type: 'lowpass', f0: 500, vol: .2 * k, brown: true }); },
+  land(v, q = 1) {
+    const k = Math.min(1, v / 14) * q;
+    tone(95, { dur: .18, vol: .25 * k, to: 45, rev: 0 }); noise({ dur: .12, type: 'lowpass', f0: 500, vol: .2 * k, brown: true });
+    if (SMALL_SPEAKER) { noise({ dur: .09, f0: 700, q: 1.2, vol: .22 * k, attack: .003 }); tone(240, { dur: .1, vol: .12 * k, to: 160, rev: 0 }); }  // audible "tok" on phones
+  },
   clack(v) {                                         // hollow "tok" of a board seam
     const k = Math.min(1, v / 9);
     tone(150 + Math.random() * 40, { dur: .09, vol: .06 * k, to: 110, rev: .08 });
@@ -1079,8 +1087,8 @@ function updateAudio(dt, t) {
       body = .03 * sp; bodyCut = 90; tex = .012 * sp * breathe; texF = 1700 + 500 * breathe; texQ = .35;
     }
   }
-  AUD.roll.g.gain.setTargetAtTime(body, now, .05);
-  AUD.roll.f.frequency.setTargetAtTime(bodyCut, now, .05);
+  AUD.roll.g.gain.setTargetAtTime(SMALL_SPEAKER ? body * 1.6 : body, now, .05);
+  AUD.roll.f.frequency.setTargetAtTime(SMALL_SPEAKER ? bodyCut + 320 : bodyCut, now, .05);   // phones: let mid-range through
   AUD.surf.g.gain.setTargetAtTime(tex, now, .05);
   AUD.surf.f.frequency.setTargetAtTime(texF, now, .1);
   AUD.surf.f.Q.setTargetAtTime(texQ, now, .1);
