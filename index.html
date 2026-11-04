@@ -359,7 +359,7 @@ const LOGO = {
 // Real logo texture (assets/ball_logo.js) is loaded directly; the procedural one is only a fallback.
 const marbleTex = window.BALL_LOGO ? (() => {
   const t = new THREE.TextureLoader().load(window.BALL_LOGO);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 })() : (() => {
   const W = 1024, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -799,12 +799,14 @@ const ball = new THREE.Mesh(new THREE.SphereGeometry(R, 48, 32),
   const mat = ball.material;
   if (window.BALL_PBR) {
     const pbr = new THREE.TextureLoader().load(window.BALL_PBR);
+    pbr.anisotropy = renderer.capabilities.getMaxAnisotropy();
     mat.roughnessMap = mat.metalnessMap = pbr;
   } else { mat.metalness = .2; mat.roughness = .35; }
   // raised gold stripes: rounded bevel on every gold edge catches a thin highlight
   if (window.BALL_NORMAL) {
     mat.normalMap = new THREE.TextureLoader().load(window.BALL_NORMAL);
-    mat.normalScale.set(1, 1);
+    mat.normalMap.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    mat.normalScale.set(.65, .65);   // softer bevel: wider, calmer highlight that doesn't shimmer when the ball spins
   }
   // studio reflections only on the ball, so gold reads as gold (not olive)
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -1222,7 +1224,7 @@ function willMissGround() {
   return true;
 }
 const BOUNCE = 0.38, BOUNCE_MIN = 2.6;   // share of landing speed returned as a hop; below this it just settles
-const SPIN = 0.5;   // visual spin vs. physically correct rolling (lower = calmer stripes, less strobing)
+const SPIN = 0.38;   // visual spin vs. physically correct rolling (lower = calmer stripes, less strobing)
 const GRIP = 3.2;                        // how fast the ball follows the steering (lower = more inertia/slide)
 const FALL_SOUND = 'doppler';   // 'doppler' = gust flying past (pitch drops) | 'wind' = steady "vshhh"
 const FALL_TIME = 2.4;   // seconds of free fall (camera following) before respawning
