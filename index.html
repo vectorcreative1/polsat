@@ -674,7 +674,7 @@ const LEVELS = [
 
 let flags = [];
 // difficulty: all bridges, ramps and stone pads are made wider than in the level scripts
-const BRIDGE_SCALE = 1.6, BRIDGE_MIN = 2.6;
+const BRIDGE_SCALE = 2.2, BRIDGE_MIN = 3.6;
 const widen = w => Math.max(w * BRIDGE_SCALE, BRIDGE_MIN);
 function buildLevel(idx) {
   scene.remove(levelGroup);
