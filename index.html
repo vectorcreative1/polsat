@@ -106,14 +106,14 @@
     <span><kbd>Spacja</kbd> skok</span>
   </div>
   <div class="ctl touchc">
-    <span><b>◀ ▶</b> skręt</span><span><b>▲ ▼</b> szybciej / wolniej</span><span><b>⤒</b> skok</span>
+    <span><b>◀ ▶</b> skręt</span><span><b>▼</b> wolniej</span><span><b>⤒</b> skok</span>
   </div>
   <div class="go keyb">Naciśnij dowolny klawisz, aby zacząć</div>
   <div class="go touchc">Dotknij ekranu, aby zacząć</div>
 </div>
 <div id="touch">
   <div class="grp" id="steer"><button id="tL" tabindex="-1">◀</button><button id="tR" tabindex="-1">▶</button></div>
-  <div class="grp"><button id="tB">▼</button><button id="tJ">⤒</button><button id="tF">▲</button></div>
+  <div class="grp"><button id="tB">▼</button><button id="tJ">⤒</button></div>
 </div>
 <div id="overlay"><div class="card" id="card"></div></div>
 
@@ -877,7 +877,7 @@ const touch = { L: false, R: false, F: false, B: false };
   const end = e => { if (e.pointerId !== pid) return; pid = null; touch.L = touch.R = false; bL.classList.remove('on'); bR.classList.remove('on'); };
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, end);
 }
-for (const [id, k] of [['tF', 'F'], ['tB', 'B'], ['tJ', 'J']]) {
+for (const [id, k] of [['tB', 'B'], ['tJ', 'J']]) {
   const el = document.getElementById(id);
   const on = e => { e.preventDefault(); el.classList.add('on'); if (k === 'J') jumpQueued = true; else touch[k] = true; ensureAudio(); };
   const off = e => { e.preventDefault(); el.classList.remove('on'); touch[k] = false; };
