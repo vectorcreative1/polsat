@@ -114,6 +114,8 @@
   @media (max-width:560px){.contact .rows>div:first-child{border-bottom-color:#f2c14e!important}}
   .contact .from{font-family:var(--font-display);font-size:clamp(18px,2.9vw,29px);margin:-24px 0 30px;color:#fff;letter-spacing:.5px}
   .contact .from b{color:#f6c453;font-weight:400}
+  /* snowfall drawn over the Christmas card (ignores clicks) */
+  #cardSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;display:none}
 </style>
 </head>
 <body>
@@ -143,6 +145,7 @@
   <div class="grp" id="steer"><button id="tL" tabindex="-1">◀</button><button id="tR" tabindex="-1">▶</button></div>
   <div class="grp"><button id="tB">▼</button><button id="tJ">⤒</button></div>
 </div>
+<canvas id="cardSnow"></canvas>
 <div id="overlay"><div class="card" id="card"></div></div>
 
 <script src="assets/ball_logo.js"></script>
@@ -1253,7 +1256,7 @@ function showOverlay(html, btnText, action) {
   if (btnText) document.getElementById('ovBtn').onclick = overlayAction;
   card.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { ensureAudio(); startLevel(+b.dataset.lvl); });
 }
-function hideOverlay() { overlay.style.display = 'none'; overlayAction = null; overlay.classList.remove('contact'); card.classList.remove('contact'); }
+function hideOverlay() { overlay.style.display = 'none'; overlayAction = null; if (typeof cardSnow !== 'undefined') cardSnow.stop(); overlay.classList.remove('contact'); card.classList.remove('contact'); }
 
 function menu() {
   state = 'menu';
@@ -1344,7 +1347,33 @@ function win() {
 `,
     'Zagraj jeszcze raz', () => startLevel(START_LEVEL));
   overlay.classList.add('contact'); card.classList.add('contact');
+  cardSnow.start();
 }
+/* 2D snowfall over the final card */
+const cardSnow = (() => {
+  const cv = document.getElementById('cardSnow'), g = cv.getContext('2d');
+  let flakes = [], run = false, last = 0;
+  const resize = () => { const d = Math.min(devicePixelRatio, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  const make = top => ({ x: Math.random() * innerWidth, y: top ? -10 : Math.random() * innerHeight,
+    r: .8 + Math.random() ** 2 * 3.4, v: 18 + Math.random() * 40, ph: Math.random() * 6.28, a: .45 + Math.random() * .5 });
+  const tick = now => {
+    if (!run) return;
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    for (const f of flakes) {
+      f.y += f.v * (.6 + f.r / 4) * dt; f.x += Math.sin(now / 1100 + f.ph) * 14 * dt;
+      if (f.y > innerHeight + 10) Object.assign(f, make(true));
+      g.globalAlpha = f.a; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fillStyle = '#fff'; g.fill();
+    }
+    requestAnimationFrame(tick);
+  };
+  addEventListener('resize', () => { if (run) resize(); });
+  return {
+    start() { if (run) return; resize(); flakes = Array.from({ length: innerWidth < 600 ? 90 : 170 }, () => make(false));
+      cv.style.display = 'block'; run = true; last = performance.now(); requestAnimationFrame(tick); },
+    stop() { run = false; cv.style.display = 'none'; },
+  };
+})();
 
 /* encouragement shown when you reach a checkpoint (random, never the same twice in a row) */
 const CHEERS = ['Super ci idzie!', 'Brawo!', 'Jedziemy dalej!', 'Wow, wow, wow!', 'Jesteś super!',
