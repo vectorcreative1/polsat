@@ -98,9 +98,22 @@
     #touch{bottom:9vh;align-items:flex-end}
     #touch .grp:last-child{flex-direction:column-reverse}
   }
-  .contact .from{font-family:var(--font-display);font-size:clamp(15px,2.2vw,22px);margin:-14px 0 18px;color:#fff;letter-spacing:.5px}
-  .contact .from b{color:#d7332a;font-weight:400}
-  .contact .sub{font-size:clamp(13px,1.6vw,16px);color:#bdbdbd;margin:0 0 26px}
+  /* Christmas card: deep red with a double gold frame */
+  .card.contact{position:relative;background:radial-gradient(120% 90% at 50% 35%,#dc2a2f 0%,#c3161c 55%,#9c0d13 100%);
+    box-shadow:0 30px 90px rgba(0,0,0,.55)}
+  .card.contact::before,.card.contact::after{content:'';position:absolute;pointer-events:none;border-radius:16px}
+  .card.contact::before{inset:14px;border:2px solid #f2c14e}
+  .card.contact::after{inset:21px;border:1px solid rgba(242,193,78,.7);border-radius:11px}
+  .contact .avatar{border-color:#f2c14e}
+  .contact .rows>div:first-child{border-right-color:#f2c14e}
+  .contact .site{border-color:#fff;color:#fff}
+  .contact .site:hover{background:#fff;color:#c3161c}
+  .contact button.big{background:#fff;border-color:#fff;color:#c3161c}
+  .contact .site,.contact button.big{width:300px;max-width:calc(100% - 28px)}   /* both buttons the same width */
+  .contact button.big:hover{background:#f2c14e;border-color:#f2c14e;color:#7a0a0f}
+  @media (max-width:560px){.contact .rows>div:first-child{border-bottom-color:#f2c14e!important}}
+  .contact .from{font-family:var(--font-display);font-size:clamp(18px,2.9vw,29px);margin:-24px 0 30px;color:#fff;letter-spacing:.5px}
+  .contact .from b{color:#f6c453;font-weight:400}
 </style>
 </head>
 <body>
@@ -839,11 +852,14 @@ function buildLevel(idx) {
   // bigger and lower: the play camera (~3.5 m above the ball) brushes through their lower edges
   // they sit BESIDE the island (side = metres beyond its edge), never over its middle
   // Christmas: a big decorated fir on the start island (in the start frame) and one by the finish heart
-  for (const [ci, ahead, sideSign] of [[0, 11, -1], [checkpoints.length - 1, 0, 1]]) {
+  for (const [ci, ahead, sideSign] of [[0, 4.5, -1], [checkpoints.length - 1, 0, 1]]) {
     const c = checkpoints[ci]; if (!c) continue;
-    const fx = Math.sin(c.h), fz = -Math.cos(c.h), side = (c.r - 2.6) * sideSign;
-    const big = makeTree(0, 0, 2);
-    big.position.set(c.x + Math.cos(c.h) * side + fx * ahead, c.y, c.z + Math.sin(c.h) * side + fz * ahead);
+    const fx = Math.sin(c.h), fz = -Math.cos(c.h);
+    let ox = Math.cos(c.h) * (c.r - 2.6) * sideSign + fx * ahead, oz = Math.sin(c.h) * (c.r - 2.6) * sideSign + fz * ahead;
+    const d = Math.hypot(ox, oz), maxD = c.r - 2.4;                // always ON the island, never past its edge
+    if (d > maxD) { ox *= maxD / d; oz *= maxD / d; }
+    const big = makeTree(0, 0, 1.7);
+    big.position.set(c.x + ox, c.y, c.z + oz);
     levelGroup.add(big);
   }
   const FIXED_CLOUDS = [{ island: 0, ahead: 16, side: 4, height: 5, size: 2.2 },
@@ -1320,7 +1336,6 @@ function win() {
     <img class="avatar" src="${CONTACT.avatar}" alt="">
     <h2>Wesołych Świąt<br>i udanego 2027 roku</h2>
     <p class="from">życzy <b>Endless</b></p>
-    <p class="sub">Zacznijmy współpracę i wznieśmy się razem ponad chmury!</p>
     <div class="rows">
       <div><a href="${tel}">${CONTACT.phone}</a><br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>
       <div>${CONTACT.address.join('<br>')}</div>
