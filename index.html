@@ -47,8 +47,8 @@
   .card.contact{background:#000;color:#fff;max-width:880px;width:calc(100% - 32px);margin:auto;padding:64px 28px 60px;border-radius:24px;
     font-family:'Poppins',system-ui,sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.5)}
   /* logo sits in the sentence after "życzy": its big letters share the text baseline */
-  .contact .logo{height:1.9em;width:auto;vertical-align:-.55em;margin-left:.12em}
-  .contact h2{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(18px,3.4vw,34px);line-height:1.12;letter-spacing:-.5px;margin:0 0 30px;color:#fff}
+  .contact .logo{height:1.6em;width:auto;vertical-align:-.46em;margin-left:.12em}
+  .contact h2{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(20px,4vw,40px);line-height:1.12;letter-spacing:-.5px;margin:0 0 30px;color:#fff}
   .contact .rows{display:flex;justify-content:center;gap:0;font-weight:600;font-size:clamp(13px,1.9vw,18px);line-height:1.9}
   .contact .rows>div{padding:0 34px}
   .contact .rows>div:first-child{text-align:right;border-right:3px solid #d7332a}
@@ -100,7 +100,7 @@
     #touch .grp:last-child{flex-direction:column-reverse}
   }
   /* Christmas card: deep red with a double gold frame */
-  .card.contact{position:relative;box-sizing:border-box;max-width:936px;background:radial-gradient(120% 90% at 50% 35%,#dc2a2f 0%,#c3161c 55%,#9c0d13 100%);
+  .card.contact{position:relative;box-sizing:border-box;max-width:936px;padding-top:96px;background:radial-gradient(120% 90% at 50% 35%,#dc2a2f 0%,#c3161c 55%,#9c0d13 100%);
     box-shadow:0 30px 90px rgba(0,0,0,.55)}
   .card.contact::before,.card.contact::after{content:'';position:absolute;pointer-events:none;border-radius:16px}
   .card.contact::before{inset:14px;border:2px solid #f2c14e}
@@ -111,8 +111,8 @@
   .contact button.big{background:#fff;border-color:#fff;color:#c3161c}
   .contact .site,.contact button.big{width:300px;max-width:calc(100% - 28px)}   /* both buttons the same width */
   .contact button.big:hover{background:#f2c14e;border-color:#f2c14e;color:#7a0a0f}
-  @media (max-width:560px){.contact .rows{margin:0 26px}.contact .rows>div:first-child{border-bottom-color:#f2c14e!important}}
-  .contact .from{font-family:var(--font-display);font-size:clamp(18px,2.9vw,29px);margin:-22px 0 32px;color:#fff;letter-spacing:.5px;white-space:nowrap}
+  @media (max-width:560px){.card.contact{padding-top:80px}.contact .from{margin-bottom:48px!important}.contact .rows{margin:0 26px}.contact .rows>div:first-child{border-bottom-color:#f2c14e!important}}
+  .contact .from{font-family:var(--font-display);font-size:clamp(18px,2.9vw,29px);margin:-22px 0 60px;color:#fff;letter-spacing:.5px;white-space:nowrap}
   /* snowfall drawn over the Christmas card (ignores clicks) */
   #cardSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;display:none}
 </style>
