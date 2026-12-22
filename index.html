@@ -46,7 +46,7 @@
   #overlay.contact{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);overflow-y:auto;align-items:flex-start;padding:24px 0}
   .card.contact{background:#000;color:#fff;max-width:880px;width:calc(100% - 32px);margin:auto;padding:64px 28px 60px;border-radius:24px;
     font-family:'Poppins',system-ui,sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.5)}
-  .contact .avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #555;display:block;margin:0 auto 26px}
+  .contact .logo{width:clamp(200px,34vw,300px);height:auto;display:block;margin:6px auto 40px}
   .contact h2{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(18px,3.4vw,34px);line-height:1.12;letter-spacing:-.5px;margin:0 0 30px;color:#fff}
   .contact .rows{display:flex;justify-content:center;gap:0;font-weight:600;font-size:clamp(13px,1.9vw,18px);line-height:1.9}
   .contact .rows>div{padding:0 34px}
@@ -99,19 +99,18 @@
     #touch .grp:last-child{flex-direction:column-reverse}
   }
   /* Christmas card: deep red with a double gold frame */
-  .card.contact{position:relative;background:radial-gradient(120% 90% at 50% 35%,#dc2a2f 0%,#c3161c 55%,#9c0d13 100%);
+  .card.contact{position:relative;box-sizing:border-box;max-width:936px;background:radial-gradient(120% 90% at 50% 35%,#dc2a2f 0%,#c3161c 55%,#9c0d13 100%);
     box-shadow:0 30px 90px rgba(0,0,0,.55)}
   .card.contact::before,.card.contact::after{content:'';position:absolute;pointer-events:none;border-radius:16px}
   .card.contact::before{inset:14px;border:2px solid #f2c14e}
   .card.contact::after{inset:21px;border:1px solid rgba(242,193,78,.7);border-radius:11px}
-  .contact .avatar{border-color:#f2c14e}
   .contact .rows>div:first-child{border-right-color:#f2c14e}
   .contact .site{border-color:#fff;color:#fff}
   .contact .site:hover{background:#fff;color:#c3161c}
   .contact button.big{background:#fff;border-color:#fff;color:#c3161c}
   .contact .site,.contact button.big{width:300px;max-width:calc(100% - 28px)}   /* both buttons the same width */
   .contact button.big:hover{background:#f2c14e;border-color:#f2c14e;color:#7a0a0f}
-  @media (max-width:560px){.contact .rows>div:first-child{border-bottom-color:#f2c14e!important}}
+  @media (max-width:560px){.contact .rows{margin:0 26px}.contact .rows>div:first-child{border-bottom-color:#f2c14e!important}}
   .contact .from{font-family:var(--font-display);font-size:clamp(18px,2.9vw,29px);margin:-24px 0 30px;color:#fff;letter-spacing:.5px}
   .contact .from b{color:#f6c453;font-weight:400}
   /* snowfall drawn over the Christmas card (ignores clicks) */
@@ -1329,14 +1328,14 @@ const CONTACT = {
   email: 'tomek@weareendless.pl',
   website: 'https://weareendless.pl/',
   address: ['al. Niepodległości 124', '00-608 Warszawa'],
-  avatar: 'assets/contact_avatar.jpg',
+  logo: 'assets/endless_logo.svg',
 };
 function win() {
   state = 'won';
   sfx.win();
   const tel = 'tel:' + CONTACT.phone.replace(/\s+/g, '');
   showOverlay(`
-    <img class="avatar" src="${CONTACT.avatar}" alt="">
+    <img class="logo" src="${CONTACT.logo}" alt="Endless">
     <h2>Wesołych Świąt<br>i udanego 2027 roku</h2>
     <p class="from">życzy <b>Endless</b></p>
     <div class="rows">
