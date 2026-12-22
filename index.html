@@ -46,7 +46,8 @@
   #overlay.contact{background:rgba(0,0,0,.72);backdrop-filter:blur(6px);overflow-y:auto;align-items:flex-start;padding:24px 0}
   .card.contact{background:#000;color:#fff;max-width:880px;width:calc(100% - 32px);margin:auto;padding:64px 28px 60px;border-radius:24px;
     font-family:'Poppins',system-ui,sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.5)}
-  .contact .logo{width:clamp(200px,34vw,300px);height:auto;display:block;margin:6px auto 40px}
+  /* logo sits in the sentence after "życzy": its big letters share the text baseline */
+  .contact .logo{height:1.9em;width:auto;vertical-align:-.55em;margin-left:.12em}
   .contact h2{font-family:var(--font-display);font-weight:400;text-transform:uppercase;font-size:clamp(18px,3.4vw,34px);line-height:1.12;letter-spacing:-.5px;margin:0 0 30px;color:#fff}
   .contact .rows{display:flex;justify-content:center;gap:0;font-weight:600;font-size:clamp(13px,1.9vw,18px);line-height:1.9}
   .contact .rows>div{padding:0 34px}
@@ -111,8 +112,7 @@
   .contact .site,.contact button.big{width:300px;max-width:calc(100% - 28px)}   /* both buttons the same width */
   .contact button.big:hover{background:#f2c14e;border-color:#f2c14e;color:#7a0a0f}
   @media (max-width:560px){.contact .rows{margin:0 26px}.contact .rows>div:first-child{border-bottom-color:#f2c14e!important}}
-  .contact .from{font-family:var(--font-display);font-size:clamp(18px,2.9vw,29px);margin:-24px 0 30px;color:#fff;letter-spacing:.5px}
-  .contact .from b{color:#f6c453;font-weight:400}
+  .contact .from{font-family:var(--font-display);font-size:clamp(18px,2.9vw,29px);margin:-22px 0 32px;color:#fff;letter-spacing:.5px;white-space:nowrap}
   /* snowfall drawn over the Christmas card (ignores clicks) */
   #cardSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;display:none}
 </style>
@@ -1335,9 +1335,8 @@ function win() {
   sfx.win();
   const tel = 'tel:' + CONTACT.phone.replace(/\s+/g, '');
   showOverlay(`
-    <img class="logo" src="${CONTACT.logo}" alt="Endless">
     <h2>Wesołych Świąt<br>i udanego 2027 roku</h2>
-    <p class="from">życzy <b>Endless</b></p>
+    <p class="from">życzy <img class="logo" src="${CONTACT.logo}" alt="Endless"></p>
     <div class="rows">
       <div><a href="${tel}">${CONTACT.phone}</a><br><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>
       <div>${CONTACT.address.join('<br>')}</div>
